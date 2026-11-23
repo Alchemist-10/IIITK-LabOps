@@ -1,0 +1,6 @@
+unit_id,name,model,category,status,capabilities
+MCU-01,Microcontroller development board,Proto B1,microcontroller,available,"{""manual_required"":false}"
+MCU-02,Microcontroller development board,Proto B1,microcontroller,available,"{""manual_required"":false}"
+SEN-01,Indoor environmental sensor kit,Sense I1,sensor_kit,available,"{""manual_required"":true}"
+SEN-02,Indoor environmental sensor kit,Sense I1,sensor_kit,under_maintenance,"{""manual_required"":true}"
+SOL-01,Temperature controlled soldering station,Solder T1,soldering_station,available,"{""manual_required"":false}"

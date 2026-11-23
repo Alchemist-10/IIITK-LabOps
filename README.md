@@ -1,0 +1,124 @@
+# LabOps
+
+**Equipment planning that checks the evidence before it books the equipment.**
+
+LabOps turns a borrowing request into a cited equipment proposal, checks manuals against event conditions, revises incompatible selections, and pauses for an authorized manager. Multiple labs use the same borrowing workflow through YAML, inventory CSV, and document uploads.
+
+This repository is an engineering project, not an official IIIT Kottayam service. Included inventories, policies, equipment names, and manuals are explicitly synthetic demonstration fixtures.
+
+## Run locally
+
+Python 3.12 is required. From the repository root:
+
+~~~powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\scripts\start.ps1
+~~~
+
+Open http://127.0.0.1:8765. The sign-in screen offers student and manager demo identities. Development-only credentials: aarav@labops.demo or meera@labops.demo, password labops-demo.
+
+The default local mode needs no cloud credentials. It uses deterministic extraction/verification and lexical hash-vector plus BM25 retrieval, clearly labeled OFFLINE DEMO. Live Gemini mode and true model embeddings are configurable; see [deployment](docs/deployment.md).
+
+For reproducible dependencies, use uv with the committed lockfile:
+
+~~~sh
+uv sync --frozen --extra dev
+uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
+~~~
+
+## What works
+
+- Student planning, clarification, proposal revision, request tracking, and a manager review/collection/return workflow.
+- Individual inventory units with maintenance state; staff-only status changes.
+- Policy/manual ingestion from text PDFs, Markdown, and text, with versioned source passages.
+- Hybrid retrieval scoped to the authenticated lab; actual pgvector distance queries on PostgreSQL.
+- LangGraph policy research, inventory investigation, verification, bounded replanning, and durable human approval.
+- Evidence checks for explicit power, environmental, and conflicting-document constraints. Missing evidence produces clarification.
+- Multi-lab onboarding through a validated YAML schema, inventory CSV, and documents; Music and Robotics use the same importer.
+- Administrator account/membership provisioning, authorization, idempotent requests/approvals, concurrent booking checks, database-level overlap prevention, and audit events.
+- OpenTelemetry instrumentation, local trace inspection, dynamic/single-model routing, real streamed token/latency measurements in live mode, and optional cost estimates from configured prices.
+- 100 explicit synthetic golden scenarios plus API, authorization, concurrency, restart, onboarding, and PostgreSQL tests.
+
+## Try the verification loop
+
+1. Enter the Music & Events workspace as a student.
+2. Request two microphones for an outdoor event, select dry/sheltered conditions, and mark phantom power unavailable.
+3. Inspect the proposal's verification history. The fictional Studio C48 requires 48 V phantom power and is excluded; two compatible Field D1 units are proposed.
+4. Sign in as the manager and review the source passages before approval.
+5. Submit a competing request for the same units/time. The approval transaction rechecks availability.
+
+The backend always enforces booking rules. A model cannot approve a request or override equipment state.
+
+## Architecture
+
+~~~mermaid
+flowchart TD
+  UI[Student and manager workspace] --> API[FastAPI and authorization]
+  API --> C[Coordinator]
+  C --> P[Policy research and hybrid retrieval]
+  P --> O[Inventory investigation]
+  O --> V[Compatibility verifier]
+  V -->|incompatible; bounded retries| O
+  V -->|unknown or conflicting| Q[Clarification]
+  V -->|supported proposal| H[Persistent staff approval]
+  H --> B[Transactional reservation guards]
+  P --> DB[(PostgreSQL and pgvector)]
+  B --> DB
+  C --> T[OpenTelemetry and persisted spans]
+~~~
+
+Offline mode is a deterministic baseline. Gemini mode executes bounded tool-calling specialist loops and a separate verification call. Baseline verdicts and typed backend guards remain authoritative. Framework checkpoints preserve execution state; reservations remain authoritative business records.
+
+## Evaluation
+
+~~~sh
+pytest -q
+python -m labops.evaluation --output artifacts/evaluation-offline.json
+~~~
+
+The committed [offline report](artifacts/evaluation-offline.json) is a measured run, not live LLM performance. The golden corpus has 20 authored acceptance families with five variations each: power compatibility, weather uncertainty, wet conditions, limits, overnight approval, missing manuals, maintenance, training, unavailable categories, and injection attempts. Holdout variations share the same families and are not a claim of unseen-domain generalization.
+
+The gate checks expected outcomes, issue codes, required replanning, and exact source-quote integrity. Quote integrity does not establish general semantic faithfulness. Live runs also measure required tool-name conformance; typed guards and outcome labels cover arguments and behavior separately. Concurrent bookings, permissions, policy invalidation, cross-lab access, and restart recovery have separate tests.
+
+With credentials configured, compare real model routing on the same holdout cases:
+
+~~~sh
+python -m labops.evaluation --mode gemini --routing single --split holdout --judge --output artifacts/live-single.json
+python -m labops.evaluation --mode gemini --routing dynamic --split holdout --judge --output artifacts/live-dynamic.json
+python scripts/compare_benchmarks.py artifacts/live-single.json artifacts/live-dynamic.json
+~~~
+
+These commands make billable model/embedding/judge calls. The optional semantic judge is fallible and gates scores below 0.9; human labels remain necessary. Judge overhead is separate from workflow latency and token totals. Report quality together with cost and latency. No cost savings are claimed before measurement.
+
+GitHub Actions gates changes on the tests and offline corpus, and separately provisions PostgreSQL/pgvector for real integration checks.
+
+## Onboard another lab
+
+Use the manager's Add a lab screen, change the lab ID in examples/robotics/lab.yaml, and upload that config with its CSV and Markdown documents. No code changes are needed for the supported borrowing capabilities. Different hardware integrations or new approval systems require code.
+
+Every manual must identify its scope with a line such as:
+
+~~~text
+Equipment model: Studio C48
+~~~
+
+Supported explicit phrases include Requires 48 V phantom power, Outdoor use is prohibited/permitted, and It must remain dry. Unknown restrictions need staff annotation. The initial parser is conservative, not a universal technical-document understanding claim.
+
+## Deployment and current boundaries
+
+See [deployment instructions](docs/deployment.md) for PostgreSQL, model credentials, Cloud Trace/Langfuse, and private Cloud Run deployment. Production disables demo identities, requires a strong signing secret and PostgreSQL, and bootstraps an administrator from secrets.
+
+Image-only PDFs need OCR before import. Faculty approval/training are student declarations subsequently checked by the manager; this release has no institutional verification integration. Notifications, calendar integrations, durable object storage for original PDFs, and versioned schema upgrades are future work.
+
+The project does not establish real student adoption, external technical-discovery sessions, live model accuracy, or a completed GCP deployment. Use those claims only after doing and measuring that work.
+
+## Repository
+
+- src/labops: API, authorization, ingestion, retrieval, agents, verification, reservations, telemetry.
+- web: responsive, same-origin student/manager interface without third-party scripts.
+- examples: reproducible Music and Robotics onboarding bundles.
+- tests: behavior and invariant checks.
+- evals/golden.jsonl: authored scenario expectations.
+- docs: design and deployment notes.
+- scripts: startup, dataset materialization, and private Cloud Run deployment.

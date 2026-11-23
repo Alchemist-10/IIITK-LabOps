@@ -1,0 +1,12 @@
+schema_version: 1
+id: robotics
+name: Robotics & IoT
+description: Prototyping kits, sensors, and supervised electronics equipment.
+timezone: Asia/Kolkata
+accent: '#7555be'
+max_duration_hours: 12
+overnight_requires_faculty: true
+outdoor_requires_weather_confirmation: true
+categories: [microcontroller, sensor_kit, soldering_station]
+training_required:
+  soldering_station: soldering-safety

@@ -1,0 +1,8 @@
+unit_id,name,model,category,status,capabilities
+MIC-01,Studio condenser microphone,Studio C48,microphone,available,"{""manual_required"":true,""type"":""condenser""}"
+MIC-02,Live vocal microphone,Field D1,microphone,available,"{""manual_required"":true,""type"":""dynamic""}"
+MIC-03,Live vocal microphone,Field D1,microphone,available,"{""manual_required"":true,""type"":""dynamic""}"
+MIC-04,Spare vocal microphone,Field D1,microphone,under_maintenance,"{""manual_required"":true}"
+SPK-01,Portable powered speaker,Stage S1,speaker,available,"{""manual_required"":false,""power"":""mains""}"
+SPK-02,Portable powered speaker,Stage S1,speaker,available,"{""manual_required"":false,""power"":""mains""}"
+MIX-01,Compact audio mixer,Mix M4,mixer,available,"{""manual_required"":false,""phantom_power_v"":0}"

@@ -1,0 +1,50 @@
+name: LabOps quality gate
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install uv
+      - run: uv sync --frozen --extra dev
+      - run: uv run pytest -q
+      - run: uv run python -m labops.evaluation --output artifacts/evaluation-offline.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-evaluation
+          path: artifacts/evaluation-offline.json
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: labops
+          POSTGRES_PASSWORD: labops-ci
+          POSTGRES_DB: labops
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U labops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install uv
+      - run: uv sync --frozen --extra dev
+      - run: uv run pytest -q tests/test_postgres.py
+        env:
+          LABOPS_POSTGRES_TEST_URL: postgresql+psycopg://labops:labops-ci@localhost:5432/labops

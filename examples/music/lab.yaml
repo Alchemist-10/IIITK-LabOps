@@ -1,0 +1,11 @@
+schema_version: 1
+id: music
+name: Music & Events
+description: Sound equipment for rehearsals, performances, and campus events.
+timezone: Asia/Kolkata
+accent: '#087f8c'
+max_duration_hours: 24
+overnight_requires_faculty: true
+outdoor_requires_weather_confirmation: true
+categories: [microphone, speaker, mixer]
+training_required: {}
