@@ -20,6 +20,8 @@ Open http://127.0.0.1:8765. The sign-in screen offers student and manager demo i
 
 The default local mode needs no cloud credentials. It uses deterministic extraction/verification and lexical hash-vector plus BM25 retrieval, clearly labeled OFFLINE DEMO. Live Gemini mode and true model embeddings are configurable; see [deployment](docs/deployment.md).
 
+Live integration was exercised on November 24, 2026. The local demo uses Gemini 3.1 Flash-Lite for intent/research, Gemini 3.5 Flash-Lite for verification, and Gemini Embedding 001 for hybrid retrieval. See the [measured live validation](docs/live-validation.md) and [raw smoke report](artifacts/live-smoke.json): six synthetic acceptance cases completed across seven attempts, including one recorded provider failure and retry. This is a small smoke test, not a general accuracy or production-performance claim.
+
 For reproducible dependencies, use uv with the committed lockfile:
 
 ~~~sh
@@ -92,6 +94,16 @@ python scripts/compare_benchmarks.py artifacts/live-single.json artifacts/live-d
 These commands make billable model/embedding/judge calls. The optional semantic judge is fallible and gates scores below 0.9; human labels remain necessary. Judge overhead is separate from workflow latency and token totals. Report quality together with cost and latency. No cost savings are claimed before measurement.
 
 GitHub Actions gates changes on the tests and offline corpus, and separately provisions PostgreSQL/pgvector for real integration checks.
+
+For a smaller live integration check against a running local demo:
+
+~~~powershell
+.venv\Scripts\python.exe scripts/smoke_live.py
+# Resume a failed case without discarding prior attempts or repeating passing cases:
+.venv\Scripts\python.exe scripts/smoke_live.py --resume
+~~~
+
+This creates synthetic requests, approves/collects/returns one loan, and makes actual provider calls through the server. It refuses non-demo or offline servers. The report preserves failed attempts; the full 100-case live evaluation and independent semantic judge remain separate checks.
 
 ## Onboard another lab
 

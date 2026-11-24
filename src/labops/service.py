@@ -79,7 +79,15 @@ class BorrowingService:
                 request = session.get(BorrowRequest, request_id)
                 if request and request.status == "analyzing":
                     request.status = "analysis_failed"
-            raise HTTPException(503, "Analysis failed (" + type(exc).__name__ + "). Check provider configuration or retry. No booking was made.") from exc
+            code = getattr(exc, "code", None)
+            message = "Analysis failed (" + type(exc).__name__ + "). Check provider configuration or retry."
+            if code == 429:
+                message = "Gemini quota reached. Check AI Studio usage or wait for the quota to reset."
+            elif code in {500, 502, 503, 504}:
+                message = "Gemini is temporarily unavailable. Please retry this request."
+            elif code in {401, 403}:
+                message = "Gemini access was denied. Check the server's API key and model permissions."
+            raise HTTPException(503, message + " No booking was made.", headers={"X-LabOps-Trace-ID": trace.id}) from exc
         finally:
             self.persist_trace(trace)
 

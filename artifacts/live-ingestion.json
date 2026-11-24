@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-11-24T10:20:57.202175+00:00",
+  "mode": "gemini",
+  "extraction_model": "gemini-3.5-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "source": "examples/music/manual-field.md",
+  "synthetic": true,
+  "chunks": 4,
+  "embedding_dimensions": [
+    768
+  ],
+  "rule_kinds": [
+    "dry_only"
+  ],
+  "citation_quote_integrity": true,
+  "latency_ms": 14619.83,
+  "passed": true,
+  "limitations": [
+    "One synthetic negated-phantom-power document; not general extraction accuracy. Prepared in isolation without changing live source versions."
+  ]
+}

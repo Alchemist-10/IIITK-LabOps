@@ -139,18 +139,25 @@ async function boot() {
   }
 }
 function renderLogin() {
-  app.innerHTML =
-    "<main class='login'><section class='login-story'><div class='brand'><span class='brandmark'>L</span>LabOps</div><div><div class='eyebrow'>MORE MAKING. LESS MANAGING.</div><h1>Your lab.<br>Ready for<br>what’s next.</h1><p>Find the right equipment, check the details, and bring your next idea to life.</p><div class='story-tags'><span>Evidence-backed planning</span><span>Shared equipment</span><span>One workspace</span></div></div><footer>BUILT FOR THE PEOPLE WHO MAKE THINGS HAPPEN.</footer></section><section class='login-form-wrap'><form class='login-form' id='login-form'><h2>Welcome to LabOps</h2><p>Your equipment, requests, and lab guidance in one place.</p><div class='form-field'><label for='email'>Email address</label><input id='email' type='email' name='email' autocomplete='username' required placeholder='you@your-college.edu'></div><div class='form-field'><label for='password'>Password</label><input id='password' type='password' name='password' autocomplete='current-password' required></div><div id='login-error'></div><button class='primary' type='submit'>Sign in to your workspace</button>" +
-    (state.health.demo
-      ? "<div class='demo-login'><p>EXPLORE THE DEMO WORKSPACE</p><button class='secondary' type='button' data-action='demo-student'>Continue as a student <span>Aarav</span></button><button class='secondary' type='button' data-action='demo-manager'>Continue as a lab manager <span>Meera</span></button><small>Sample inventory and policies · " +
-        e(
-          state.health.mode === "offline"
-            ? "Offline baseline; no live model calls"
-            : "Live Gemini mode",
-        ) +
-        "</small></div>"
-      : "") +
-    "</form></section></main>";
+  app.innerHTML = `<main class="login">
+    <section class="login-story">
+      <div class="brand"><span class="brandmark">L/</span>LabOps<span class="brand-edition">EQUIPMENT DESK</span></div>
+      <div class="login-intro"><div class="eyebrow">A SHARED SPACE. A BETTER SYSTEM.</div>
+        <h1>Good equipment.<br>In the right hands.</h1>
+        <p>A working desk for the things your lab shares. Request equipment, check the guidance, and keep every handover on record.</p>
+        <div class="desk-ticket"><div class="ticket-top"><span>THE BORROWING ROUTE</span><span>01 — 04</span></div>
+          <ol><li><b>01</b>Tell us what you need</li><li><b>02</b>Check equipment &amp; guidance</li><li><b>03</b>Get the manager’s approval</li><li><b>04</b>Collect, make, return</li></ol>
+          <div class="ticket-bottom">LESS CHASING. MORE MAKING.<span>↗</span></div>
+        </div>
+      </div><footer>LABOPS / SHARED EQUIPMENT, ACCOUNTED FOR.</footer>
+    </section>
+    <section class="login-form-wrap"><form class="login-form" id="login-form">
+      <div class="eyebrow">YOUR WORKSPACE</div><h2>Back at the desk.</h2><p>Sign in to your lab’s equipment register.</p>
+      <div class="form-field"><label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="username" required placeholder="you@your-college.edu"></div>
+      <div class="form-field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+      <div id="login-error"></div><button class="primary" type="submit">Open workspace <span aria-hidden="true">↗</span></button>
+      ${state.health.demo ? `<div class="demo-login"><p>TAKE A LOOK AROUND</p><button class="secondary" type="button" data-action="demo-student">Student desk <span>Aarav ↗</span></button><button class="secondary" type="button" data-action="demo-manager">Manager desk <span>Meera ↗</span></button><small>Synthetic inventory &amp; guidance · ${state.health.mode === "offline" ? "Offline baseline" : "Live Gemini"}</small></div>` : ""}
+    </form></section></main>`;
   document.querySelector("#login-form").onsubmit = async (event) => {
     event.preventDefault();
     const form = new FormData(event.target);
@@ -194,22 +201,21 @@ async function refresh() {
   await render();
 }
 function navItem(page, label, symbol) {
-  return (
-    "<button class='nav-item " +
-    (state.page === page ? "active" : "") +
-    "' data-page='" +
-    page +
-    "'>" +
-    icon(symbol) +
-    "<span>" +
-    label +
-    "</span></button>"
-  );
+  const number = {
+    overview: "01",
+    inventory: "02",
+    requests: "03",
+    evidence: "04",
+    insights: "05",
+    onboarding: "06",
+    members: "07",
+  }[page];
+  return `<button class="nav-item ${state.page === page ? "active" : ""}" data-page="${page}" ${state.page === page ? 'aria-current="page"' : ""}><span class="nav-number">${number}</span>${icon(symbol)}<span>${label}</span>${page === "requests" && state.requests.some((r) => r.status === "proposed") ? '<span class="nav-dot" aria-label="Requests awaiting review"></span>' : ""}</button>`;
 }
 async function render() {
   app.innerHTML =
-    "<div class='shell'><aside class='sidebar' id='sidebar'><div class='brand'><span class='brandmark'>L</span>LabOps <small>WORKSPACE</small></div><div class='sidebar-label'>Workspace</div>" +
-    navItem("overview", "Overview", "grid") +
+    "<div class='shell'><aside class='sidebar' id='sidebar' aria-label='Workspace navigation'><div class='brand'><span class='brandmark'>L/</span>LabOps <small>DESK</small></div><div class='sidebar-label'>Workspace</div>" +
+    navItem("overview", "Equipment desk", "grid") +
     navItem("inventory", "Equipment", "box") +
     navItem("requests", "Requests", "list") +
     navItem("evidence", "Evidence library", "book") +
@@ -219,7 +225,7 @@ async function render() {
         navItem("onboarding", "Add a lab", "plus") +
         navItem("members", "Members", "list")
       : "") +
-    "<div class='sidebar-bottom'><div class='lab-tip'><strong>Good plans start with evidence.</strong>Every proposal checks lab guidance and equipment compatibility.</div><div class='profile'><div class='avatar'>" +
+    "<div class='sidebar-bottom'><div class='lab-tip'><strong>Check. Approve. Hand over.</strong>Guidance stays with the request. Equipment stays accounted for.</div><div class='profile'><div class='avatar'>" +
     e(initials(state.user.name)) +
     "</div><div><strong>" +
     e(state.user.name) +
@@ -227,7 +233,7 @@ async function render() {
     e(manager() ? "Lab manager" : "Student member") +
     "</small></div><button class='logout' data-action='logout' aria-label='Sign out'>" +
     icon("exit") +
-    "</button></div></div></aside><main class='main'><header class='topbar'><div class='topbar-left'><button class='mobile-menu' data-action='menu' aria-label='Open navigation'>" +
+    "</button></div></div></aside><main class='main'><header class='topbar'><div class='topbar-left'><button class='mobile-menu' data-action='menu' aria-label='Open navigation' aria-controls='sidebar' aria-expanded='false'>" +
     icon("menu") +
     "</button><span class='lab-icon'>" +
     icon("box") +
@@ -244,7 +250,7 @@ async function render() {
           "</option>",
       )
       .join("") +
-    "</select></div><div class='topbar-right'><span class='topbar-note'>A little less admin. A lot more possibility.</span><span class='mode-label " +
+    "</select></div><div class='topbar-right'><span class='topbar-note'>SHARED EQUIPMENT / LABOPS</span><span class='mode-label " +
     (state.health.mode === "gemini" ? "live-label" : "") +
     "'>" +
     (state.health.mode === "offline" ? "OFFLINE DEMO" : "GEMINI LIVE") +
@@ -322,7 +328,7 @@ function heading(title, subtitle, action = true) {
     (action
       ? "<button class='primary' data-action='new-request'>" +
         icon("plus") +
-        "New request</button>"
+        "Request equipment <span aria-hidden='true'>↗</span></button>"
       : "") +
     "</div>"
   );
@@ -343,72 +349,26 @@ function stat(title, value, foot, symbol, color = "") {
   );
 }
 function overview() {
-  const available = state.assets.filter((a) => a.status === "available").length;
+  const ready = state.assets.filter((a) => a.status === "available").length;
   const pending = state.requests.filter((r) => r.status === "proposed").length;
   const active = state.requests.filter((r) =>
     ["approved", "collected"].includes(r.status),
   ).length;
+  const queue = [...state.requests].sort(
+    (a, b) => Number(b.status === "proposed") - Number(a.status === "proposed"),
+  );
   return (
     heading(
-      "Your lab, in sync.",
-      "Everything you need to keep good ideas moving.",
+      "Equipment desk",
+      manager()
+        ? "The review queue, the register, and the next handover."
+        : "Find your equipment. Get it checked. Make something.",
     ) +
-    "<div class='stats'>" +
-    stat(
-      "Equipment available",
-      available,
-      "of " + state.assets.length + " registered units",
-      "box",
-    ) +
-    stat("Awaiting review", pending, "Verified proposals", "clock", "orange") +
-    stat("Active loans", active, "Approved or collected", "list", "blue") +
-    stat(
-      "Evidence sources",
-      state.documents.length,
-      "Current documents",
-      "shield",
-    ) +
-    "</div><div class='overview-grid'><section><div class='hero-card'><div><div class='eyebrow'>FROM IDEA TO EQUIPMENT</div><h2>Tell us what you’re planning.<br>We’ll help with the details.</h2><p>Find suitable equipment, check the rules, and prepare a request your lab manager can review.</p><button class='primary' data-action='new-request'>" +
-    icon("plus") +
-    "Plan a borrowing request</button></div><div class='hero-art'><div class='tile'>" +
-    icon("mic") +
-    "</div><div class='tile small'>" +
-    icon("check") +
-    "</div></div></div><div class='panel'><div class='panel-head'><div><h2>Recent requests</h2><p>Your plans and their next steps.</p></div><button class='text-button' data-page='requests'>View all</button></div>" +
-    requestRows(state.requests.slice(0, 4)) +
-    "</div></section><aside><div class='panel'><div class='panel-head'><div><h2>Checked before you borrow</h2><p>Useful guidance, built into every plan.</p></div></div><div class='evidence-note'>" +
-    icon("book") +
-    "<div><strong>Grounded in your lab’s guidance</strong><p>Relevant policies and manuals are attached as evidence.</p></div></div><div class='evidence-note'>" +
-    icon("shield") +
-    "<div><strong>Compatibility comes first</strong><p>Equipment requirements are checked against your event conditions.</p></div></div><div class='evidence-note'>" +
-    icon("clock") +
-    "<div><strong>Approval before reservation</strong><p>Availability is checked again when your manager approves.</p></div></div><div class='context-band'>" +
-    e(state.lab.config.description) +
-    "</div></div><div class='panel section-space'><div class='panel-head'><h2>Ready to make something?</h2><button class='text-button' data-page='inventory'>Browse</button></div><div class='inventory-mini'>" +
-    Array.from(new Set(state.assets.map((a) => a.category)))
-      .slice(0, 3)
-      .map(
-        (c) =>
-          "<div class='mini-asset'>" +
-          icon(categoryIcon(c)) +
-          "<strong>" +
-          e(human(c)) +
-          "</strong><small>" +
-          state.assets.filter(
-            (a) => a.category === c && a.status === "available",
-          ).length +
-          " available</small></div>",
-      )
-      .join("") +
-    "</div></div></aside></div><div class='footnote'>" +
-    (state.health.demo
-      ? "Demonstration workspace · Inventory, manuals, and policies are synthetic examples."
-      : "") +
-    " " +
-    (state.health.mode === "offline"
-      ? "Offline planning uses deterministic checks and lexical retrieval; live model performance has not been measured."
-      : "") +
-    "</div>"
+    `<div class="stats">${stat("Ready units", ready, "of " + state.assets.length + " in the register", "box")}${stat("Awaiting review", pending, "Proposals to be reviewed", "clock")}${stat("Active loans", active, "Approved or collected", "list")}${stat("Source documents", state.documents.length, "Policies & manuals", "book")}</div>
+    <div class="desk-grid"><section class="panel queue-panel"><div class="panel-head"><div><div class="section-index">01 / REQUESTS</div><h2>${manager() ? "At the review desk" : "Your request queue"} <span class="subtle-count">${pending} awaiting review</span></h2></div><button class="text-button" data-page="requests">All requests ↗</button></div>${requestRows(queue.slice(0, 4))}</section>
+    <aside class="desk-note" aria-label="Borrowing guidance"><div class="section-index">BEFORE THE HANDOVER</div><h2>A request with<br>the details checked.</h2><p>Tell us the event, the dates, and the conditions. We’ll check the lab guidance and prepare a proposal for review.</p><div class="desk-route"><span>Request</span><span>Evidence</span><span>Review</span></div><button class="text-button" data-page="evidence">Open lab guidance ↗</button><div class="desk-note-footer">${e(state.lab.name)}<br><span>${e(state.lab.config.description)}</span></div></aside></div>
+    <section class="panel register-panel"><div class="panel-head"><div><div class="section-index">02 / EQUIPMENT REGISTER</div><h2>On the shelves</h2></div><button class="text-button" data-page="inventory">Full register ↗</button></div><div class="register-head" aria-hidden="true"><span>Equipment / model</span><span>Unit ID</span><span>Condition</span><span>Next step</span></div>${equipmentRows(state.assets.slice(0, 5), false)}</section>
+    <p class="footnote">${state.health.demo ? "DEMO WORKSPACE · Synthetic inventory, policies, and manuals." : "LABOPS · Shared equipment register."} ${state.health.mode === "offline" ? "Offline baseline. No live model calls." : "Gemini planning · Manager approval required before reservation."}</p>`
   );
 }
 function requestRows(rows) {
@@ -416,7 +376,7 @@ function requestRows(rows) {
     return (
       "<div class='empty'>" +
       icon("list") +
-      "No requests yet.<br>Your next project starts with a plan.</div>"
+      "The desk is clear.<br>Request equipment to start your first borrowing plan.</div>"
     );
   return rows
     .map(
@@ -440,7 +400,7 @@ function requestRows(rows) {
 function requests() {
   return (
     heading(
-      manager() ? "Requests to keep moving" : "Your borrowing requests",
+      manager() ? "Review queue" : "Your borrowing requests",
       manager()
         ? "Review evidence, approve equipment, and manage active loans."
         : "Track proposals, approvals, and your equipment loans.",
@@ -478,6 +438,16 @@ function requests() {
     "</div>"
   );
 }
+function equipmentRows(rows, controls = true) {
+  if (!rows.length)
+    return '<div class="empty">No equipment matches this filter.</div>';
+  return rows
+    .map(
+      (a) =>
+        `<article class="equipment-row"><div class="equipment-identity"><span class="equipment-symbol">${icon(categoryIcon(a.category))}</span><div><h3>${e(a.name)}</h3><small>${e(a.model)} · ${e(human(a.category))}</small></div></div><code class="unit-id">${e(a.unit_id)}</code><div class="equipment-condition">${status(a.status)}</div><div class="equipment-actions"><button class="text-button" data-borrow-category="${e(a.category)}" ${a.status !== "available" ? "disabled" : ""}>Request ↗</button>${controls && manager() ? `<button class="maintenance-button" data-asset-status="${e(a.id)}" data-next-status="${a.status === "available" ? "under_maintenance" : "available"}">${a.status === "available" ? "Set maintenance" : "Mark available"}</button>` : ""}</div></article>`,
+    )
+    .join("");
+}
 function inventoryCards(query = "") {
   const rows = state.assets.filter(
     (a) =>
@@ -486,47 +456,13 @@ function inventoryCards(query = "") {
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
-  return rows.length
-    ? rows
-        .map(
-          (a) =>
-            "<article class='asset-card'><div class='asset-visual'>" +
-            icon(categoryIcon(a.category)) +
-            status(a.status) +
-            "</div><div class='asset-body'><h3>" +
-            e(a.name) +
-            "</h3><div class='asset-meta'>" +
-            e(a.model) +
-            " · " +
-            e(a.unit_id) +
-            "</div><div class='asset-footer'><span>" +
-            e(human(a.category)) +
-            "</span><button class='text-button' data-borrow-category='" +
-            e(a.category) +
-            "' " +
-            (a.status !== "available" ? "disabled" : "") +
-            ">Plan request</button></div>" +
-            (manager()
-              ? "<button class='text-button' data-asset-status='" +
-                e(a.id) +
-                "' data-next-status='" +
-                (a.status === "available" ? "under_maintenance" : "available") +
-                "'>" +
-                (a.status === "available"
-                  ? "Mark under maintenance"
-                  : "Mark available") +
-                "</button>"
-              : "") +
-            "</div></article>",
-        )
-        .join("")
-    : "<div class='empty'>No equipment matches this filter.</div>";
+  return equipmentRows(rows);
 }
 function inventory() {
   return (
     heading(
-      "A space full of possibilities.",
-      "Browse equipment. Availability for your dates is checked when you plan.",
+      "The equipment register",
+      "One row per physical unit. Availability for your dates is checked with your request.",
     ) +
     "<div class='filter-row'>" +
     ["all", ...state.lab.config.categories]
@@ -541,15 +477,15 @@ function inventory() {
           "</button>",
       )
       .join("") +
-    "<label class='sr-only' for='inventory-search'>Search equipment</label><input class='search-input' id='inventory-search' placeholder='Search equipment or unit ID'></div><div class='inventory-grid' id='inventory-cards'>" +
+    "<label class='sr-only' for='inventory-search'>Search equipment</label><input class='search-input' id='inventory-search' placeholder='Search equipment or unit ID'></div><div class='panel equipment-register'><div class='register-head' aria-hidden='true'><span>Equipment / model</span><span>Unit ID</span><span>Condition</span><span>Next step</span></div><div id='inventory-cards'>" +
     inventoryCards() +
-    "</div>"
+    "</div></div>"
   );
 }
 function evidence() {
   return (
     heading(
-      "Evidence, not guesswork.",
+      "The guidance shelf",
       "Current policies and manuals used to check equipment proposals.",
       false,
     ) +
@@ -586,7 +522,7 @@ async function insights(target) {
     const data = await api("/labs/" + state.lab.id + "/insights");
     target.innerHTML =
       heading(
-        "See how your workspace works.",
+        "Planning & run history",
         "Inspect actual workflow timings, model usage, and investigation steps.",
         false,
       ) +
@@ -607,11 +543,14 @@ async function insights(target) {
         "clock",
       ) +
       stat(
-        "Estimated model cost",
+        "Known model cost",
         data.estimated_model_cost_usd === null
           ? "—"
           : "$" + data.estimated_model_cost_usd.toFixed(5),
-        "Configured token rates · USD",
+        data.priced_model_calls +
+          " of " +
+          data.model_calls +
+          " calls priced · USD estimate",
         "chart",
       ) +
       "</div><div class='panel'><div class='panel-head'><div><h2>Workflow traces</h2><p>" +
@@ -649,7 +588,7 @@ async function insights(target) {
 function onboarding() {
   return (
     heading(
-      "One more lab. Same workspace.",
+      "Set up another desk",
       "Upload a configuration, individual inventory units, and source guidance.",
       false,
     ) +
@@ -769,7 +708,7 @@ function requestForm(category = null, existing = null) {
       .join("");
   dialog.innerHTML =
     "<div class='dialog-header'><div><h2 id='request-title'>" +
-    (existing ? "Update your request" : "What are you planning?") +
+    (existing ? "Update your request" : "Request equipment") +
     "</h2><p>We’ll check the equipment and relevant guidance.</p></div><button class='close' data-close='request-dialog' aria-label='Close request form'>×</button></div><form class='dialog-body' id='borrow-form'><div class='form-field'><label for='event-message'>Describe your event or project</label><textarea id='event-message' name='message' required placeholder='Two microphones for our outdoor club performance…'>" +
     e(payload.message || "") +
     "</textarea></div><div class='form-row'><div class='form-field'><label for='equipment-category'>Equipment</label><select id='equipment-category' name='category'><option value=''>Detect from my description</option>" +
@@ -1088,12 +1027,27 @@ document.addEventListener("click", async (event) => {
     localStorage.removeItem("labops-token");
     renderLogin();
   }
-  if (button.dataset.action === "menu")
-    document.querySelector("#sidebar").classList.toggle("open");
+  if (button.dataset.action === "menu") {
+    const open = document.querySelector("#sidebar").classList.toggle("open");
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute(
+      "aria-label",
+      open ? "Close navigation" : "Open navigation",
+    );
+  }
   if (button.dataset.action === "demo-student")
     await login("aarav@labops.demo", "labops-demo");
   if (button.dataset.action === "demo-manager")
     await login("meera@labops.demo", "labops-demo");
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.querySelector("#sidebar.open")) {
+    document.querySelector("#sidebar").classList.remove("open");
+    const trigger = document.querySelector(".mobile-menu");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-label", "Open navigation");
+    trigger.focus();
+  }
 });
 boot().catch((error) => {
   app.innerHTML =

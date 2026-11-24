@@ -110,7 +110,9 @@ class Planner:
                     task = {"request": state["payload"], "selected": state["selected"], "checks": result,
                         "evidence": state.get("evidence", [])}
                     response = self.gateway.generate("Audit this equipment proposal against evidence. Return JSON {\"summary\":string,\"uncertainties\":[string]}. "
-                        "Do not invent restrictions. Cite no sources beyond supplied data. Deterministic incompatibilities cannot be overridden.\n" + json.dumps(task), trace, "verification", True)
+                        "Do not invent restrictions. Cite no sources beyond supplied data. Deterministic incompatibilities cannot be overridden. "
+                        "Uncertainties are missing eligibility facts the borrower must supply. Pending manager approval is an expected later step, not missing information. "
+                        "Do not duplicate known issues or ask about requirements already confirmed by the payload. Excluded units will be replaced by replanning.\n" + json.dumps(task), trace, "verification", True)
                     notes.append({"agent": "verifier", **parse_json(response["text"])})
                     for uncertainty in notes[-1].get("uncertainties", [])[:5]:
                         result["issues"].append({"code": "model_uncertainty", "message": str(uncertainty)[:500], "severity": "clarify", "source_id": None})

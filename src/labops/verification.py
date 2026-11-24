@@ -56,6 +56,22 @@ def verify(session, lab, payload, asset_ids):
     documents = list(session.scalars(select(Document).where(Document.lab_id == lab.id, Document.active.is_(True))))
     for document in documents:
         for rule in document.rules:
+            if rule.get("model") is None and rule["kind"] in {"max_duration_hours", "overnight_requires_faculty", "outdoor_dry_only", "manager_approval", "maintenance_excluded", "training_required"}:
+                quote = rule.get("quote", "")
+                if not quote or quote not in document.content:
+                    issue("unsupported_evidence", "A policy condition has no supporting source passage.", source_id=document.id)
+                    continue
+                citations.append({"document_id": document.id, "source": document.name, "version": document.version,
+                    "page": rule.get("page", 1), "quote": quote})
+                if rule["kind"] == "overnight_requires_faculty" and not config.overnight_requires_faculty:
+                    issue("config_document_conflict", "The source requires overnight faculty approval, but the lab configuration does not.", source_id=document.id)
+                if rule["kind"] == "training_required" and config.training_required.get(rule.get("category")) != rule["value"]:
+                    issue("config_document_conflict", "The source training requirement differs from the lab configuration. Staff must reconcile them.", source_id=document.id)
+                if rule["kind"] == "outdoor_dry_only" and payload.environment == "outdoor":
+                    if payload.weather == "wet":
+                        issue("policy_dry_only", "The lab policy requires a dry, sheltered outdoor setup.", "block", document.id)
+                    elif payload.weather == "unknown":
+                        issue("weather_confirmation", "Confirm a dry, sheltered outdoor setup as required by the source policy.", source_id=document.id)
             if rule.get("model") is None and rule["kind"] == "max_duration_hours" and rule["value"] < config.max_duration_hours:
                 issue("config_document_conflict", "The source policy states a stricter duration limit than the lab configuration. Staff must reconcile them.", source_id=document.id)
             if rule.get("model") is None and rule["kind"] == "needs_review":

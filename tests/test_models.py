@@ -2,13 +2,28 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from labops.config import Settings
 from labops.models import ModelGateway
-from labops.onboarding import extract_rules
+from labops.onboarding import extract_rules, merge_grounded_rules
 from labops.telemetry import InvestigationTrace, setup_telemetry
 
 
 def test_negated_requirement_does_not_become_a_restriction():
     rules = extract_rules([(1, "Equipment model: Test D1\n\nDoes not require 48 V phantom power.")])
     assert not rules
+
+
+def test_supported_policy_clauses_do_not_create_redundant_review_flags():
+    baseline = extract_rules([(1, "Overnight loans need faculty approval.\n\nSoldering stations require completed soldering-safety training.")])
+    reviews = [{"kind": "needs_review", "value": None, "model": None, "quote": "Overnight loans need faculty approval", "page": 1},
+        {"kind": "needs_review", "value": None, "model": "Soldering stations", "quote": "require completed soldering-safety training", "page": 1}]
+    combined = merge_grounded_rules(baseline, reviews)
+    assert {rule["kind"] for rule in combined} == {"overnight_requires_faculty", "training_required"}
+    assert next(rule for rule in combined if rule["kind"] == "training_required")["category"] == "soldering_station"
+
+
+def test_compound_unknown_policy_condition_still_needs_review():
+    baseline = extract_rules([(1, "Overnight loans need faculty approval.")])
+    unknown = {"kind": "needs_review", "value": None, "model": None, "quote": "Overnight loans need faculty approval and an external insurance certificate", "page": 1}
+    assert unknown in merge_grounded_rules(baseline, [unknown])
 
 
 def test_real_adapter_records_provider_usage_and_routes_verifier(tmp_path, monkeypatch):
@@ -41,12 +56,17 @@ def test_specialist_executes_allowlisted_tool_and_keeps_bounded_context(tmp_path
     executed = []
     replies = [{"calls": [SimpleNamespace(name="check_inventory", args={})], "text": ""},
         {"calls": [], "text": '{"summary":"One unit available","uncertainties":[]}'}]
-    with patch.object(gateway, "generate", side_effect=replies):
+    with patch.object(gateway, "generate", side_effect=replies) as generate:
         result = gateway.specialist("operations", "Find a microphone",
             {"check_inventory": ("Read inventory", {"type": "object", "properties": {}}, lambda: executed.append(True) or [{"unit_id":"MIC-01"}])}, trace)
     assert executed == [True]
     assert result["summary"] == "One unit available"
     assert trace.records[0]["name"] == "tool.check_inventory"
+    conversation = generate.call_args.args[0]
+    assert conversation[1].role == "model"
+    assert conversation[1].parts[0].function_call.name == "check_inventory"
+    assert conversation[2].parts[0].function_response.response == {"result": [{"unit_id": "MIC-01"}]}
+    assert generate.call_args_list[0].kwargs["force_tools"] is True
     provider.shutdown()
 
 

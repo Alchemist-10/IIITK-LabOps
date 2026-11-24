@@ -4,7 +4,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 import pytest
 from labops.config import ROOT, Settings
-from labops.database import Asset, BorrowRequest, Document, Membership, Reservation, User
+from labops.database import Asset, BorrowRequest, Document, Membership, Reservation, SpanRecord, User
 from labops.auth import password_hash
 from labops.main import create_app
 from fastapi.testclient import TestClient
@@ -19,6 +19,38 @@ def test_health_is_explicit_about_offline_mode(client):
 
 def test_forged_token_rejected(client):
     assert client.get("/api/me", headers={"Authorization": "Bearer broken.signature"}).status_code == 401
+
+
+def test_provider_quota_failure_is_actionable_and_cannot_reserve(client, monkeypatch):
+    class QuotaError(Exception):
+        code = 429
+    def unavailable(*args, **kwargs):
+        raise QuotaError('sensitive upstream detail must not be returned')
+    monkeypatch.setattr(client.app.state.service.planner, 'analyze', unavailable)
+    response = client.post('/api/labs/music/requests', headers={**login(client), 'Idempotency-Key':'quota-test'}, json=payload())
+    assert response.status_code == 503
+    assert 'quota reached' in response.json()['detail']
+    assert 'sensitive upstream detail' not in response.text
+    assert response.headers['X-LabOps-Trace-ID']
+    with client.app.state.db.session() as session:
+        assert not list(session.scalars(select(Reservation)))
+        assert session.scalar(select(BorrowRequest)).status == 'analysis_failed'
+
+
+def test_insights_separates_modes_and_labels_unpriced_calls(client):
+    with client.app.state.db.session() as session:
+        session.add_all([
+            SpanRecord(trace_id='priced',lab_id='music',name='model.intent',duration_ms=10,
+                attributes={'labops.mode':'offline','labops.estimated_model_cost_usd':0.02}),
+            SpanRecord(trace_id='unknown',lab_id='music',name='model.policy',duration_ms=10,
+                attributes={'labops.mode':'offline'}),
+            SpanRecord(trace_id='other-mode',lab_id='music',name='model.intent',duration_ms=10,
+                attributes={'labops.mode':'gemini','labops.estimated_model_cost_usd':99}),
+        ])
+    data=client.get('/api/labs/music/insights',headers=login(client,manager=True)).json()
+    assert data['estimated_model_cost_usd'] == 0.02
+    assert data['priced_model_calls'] == 1 and data['model_calls'] == 2
+    assert {span['trace_id'] for span in data['spans']} == {'priced','unknown'}
 
 
 def test_verifier_replaces_incompatible_microphone_with_citations(client):
@@ -53,6 +85,22 @@ def test_wet_event_does_not_receive_dry_only_equipment(client):
     result = propose(client, payload(weather="wet"))
     assert result["status"] == "blocked"
     assert not result["plan"]["selected"]
+
+
+def test_source_policy_blocks_wet_outdoor_use_even_without_a_unit_manual(client):
+    result = propose(client, payload(weather="wet", items=[{"category": "mixer", "quantity": 1}]))
+    assert result["status"] == "blocked"
+    assert "policy_dry_only" in {issue["code"] for issue in result["plan"]["issues"]}
+
+
+def test_source_training_and_yaml_disagreement_requires_staff_review(client):
+    with client.app.state.db.session() as session:
+        from labops.database import Lab
+        lab = session.get(Lab, "robotics")
+        lab.config = {**lab.config, "training_required": {}}
+    result = propose(client, payload(items=[{"category": "soldering_station", "quantity": 1}], environment="indoor"), lab="robotics")
+    assert result["status"] == "needs_clarification"
+    assert "config_document_conflict" in {issue["code"] for issue in result["plan"]["issues"]}
 
 
 def test_maintenance_units_are_never_selected(client):

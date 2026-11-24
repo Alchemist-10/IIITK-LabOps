@@ -38,6 +38,8 @@ class InvestigationTrace:
                 yield attrs
             except Exception as exc:
                 attrs["error.type"] = type(exc).__name__
+                if isinstance(getattr(exc, "code", None), int):
+                    attrs["error.code"] = exc.code
                 span.record_exception(exc)
                 raise
             finally:

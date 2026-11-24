@@ -213,15 +213,19 @@ def create_app(settings=None):
         with db.session() as session:
             require_lab(session, user, lab_id, manager=True)
             spans = list(session.scalars(select(SpanRecord).where(SpanRecord.lab_id == lab_id).order_by(SpanRecord.created_at.desc()).limit(500)))
+            # A live session must not present earlier offline timings as live metrics.
+            spans = [span for span in spans if span.attributes.get("labops.mode") == settings.ai_mode]
             workflows = [s.duration_ms for s in spans if s.name == "workflow.borrowing"]
-            generations = [s for s in spans if s.name.startswith("model.")]
+            generations = [s for s in spans if s.name.startswith("model.") and s.name != "model.document_extraction"]
             costs = [s.attributes.get("labops.estimated_model_cost_usd") for s in generations]
+            known_costs = [cost for cost in costs if cost is not None]
             ordered = sorted(workflows)
             return {"mode": settings.ai_mode, "routing": settings.routing, "workflow_count": len(workflows),
                 "p95_ms": ordered[min(len(ordered) - 1, math.ceil(len(ordered) * 0.95) - 1)] if ordered else None,
                 "input_tokens": sum(s.attributes.get("gen_ai.usage.input_tokens") or 0 for s in generations),
                 "output_tokens": sum(s.attributes.get("gen_ai.usage.output_tokens") or 0 for s in generations),
-                "estimated_model_cost_usd": sum(costs) if costs and all(c is not None for c in costs) else None,
+                "estimated_model_cost_usd": sum(known_costs) if known_costs else None,
+                "priced_model_calls": len(known_costs), "model_calls": len(generations),
                 "spans": [{"trace_id": s.trace_id, "name": s.name, "duration_ms": s.duration_ms, "attributes": s.attributes} for s in spans]}
 
     @app.get("/api/labs/{lab_id}/audit")

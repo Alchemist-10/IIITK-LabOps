@@ -1,0 +1,794 @@
+{
+  "recorded_at": "2026-11-24T10:18:51.795420+00:00",
+  "mode": "gemini",
+  "retrieval": "gemini-embedding-001",
+  "models": {
+    "fast": "gemini-3.1-flash-lite",
+    "reasoning": "gemini-3.5-flash-lite"
+  },
+  "routing": "dynamic",
+  "scenarios": 6,
+  "passed": 6,
+  "p95_request_latency_ms": 68781.35,
+  "input_tokens": 23160,
+  "output_tokens": 2151,
+  "estimated_model_cost_usd": null,
+  "attempt_count": 7,
+  "successful_attempts": 6,
+  "first_attempt_pass_rate": 0.8333333333333334,
+  "lifecycle": [
+    {
+      "action": "decision",
+      "status": "approved",
+      "passed": true
+    },
+    {
+      "action": "collect",
+      "status": "collected",
+      "passed": true
+    },
+    {
+      "action": "return",
+      "status": "returned",
+      "passed": true
+    }
+  ],
+  "cases": [
+    {
+      "case": "outdoor-replan",
+      "request_id": "718c469a-953c-4f5a-b035-5612578311d0",
+      "trace_id": "d0821a7c-8cae-442f-9612-51c2e490ffe3",
+      "expected": "proposed",
+      "actual": "proposed",
+      "passed": true,
+      "issue_codes": [],
+      "selected": [
+        "music:MIC-02",
+        "music:MIC-03"
+      ],
+      "revisions": 1,
+      "citations_checked": 16,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 68781.35,
+      "input_tokens": 4090,
+      "output_tokens": 421,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00181655,
+      "generations": [
+        {
+          "stage": "model.intent",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 783.58,
+          "output_tokens_per_second": 24101.83
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 8856.53,
+          "output_tokens_per_second": 394.288
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 7672.85,
+          "output_tokens_per_second": 435.131
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1210.59,
+          "output_tokens_per_second": 38035.21
+        }
+      ]
+    },
+    {
+      "case": "weather-clarification",
+      "request_id": "d619e739-0f5d-4d2e-a0da-e0acc3f59fc3",
+      "trace_id": "454af66b-5ca8-4dd9-a66d-9a35a7d25d9f",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "passed": true,
+      "issue_codes": [
+        "weather_confirmation"
+      ],
+      "selected": [
+        "music:MIC-02",
+        "music:MIC-03"
+      ],
+      "revisions": 1,
+      "citations_checked": 16,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 56609.98,
+      "input_tokens": 4082,
+      "output_tokens": 379,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.0017412,
+      "generations": [
+        {
+          "stage": "model.intent",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1346.68,
+          "output_tokens_per_second": 7532.957
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 11975.72,
+          "output_tokens_per_second": 361.895
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 4231.84,
+          "output_tokens_per_second": 406.025
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1284.29,
+          "output_tokens_per_second": 3817.933
+        }
+      ]
+    },
+    {
+      "case": "wet-event-blocked",
+      "request_id": "924316ba-6432-412b-bf2d-c6b9c856260e",
+      "trace_id": "e6b29cc6-9090-4202-8dbf-ee16892e603b",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true,
+      "issue_codes": [
+        "insufficient_inventory",
+        "policy_dry_only"
+      ],
+      "selected": [],
+      "revisions": 1,
+      "citations_checked": 14,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 36192.84,
+      "input_tokens": 4234,
+      "output_tokens": 348,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00174335,
+      "generations": [
+        {
+          "stage": "model.intent",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 4164.58,
+          "output_tokens_per_second": 10004.002
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 758.83,
+          "output_tokens_per_second": 443.875
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 9967.25,
+          "output_tokens_per_second": 360.712
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 917.48,
+          "output_tokens_per_second": 993.117
+        }
+      ]
+    },
+    {
+      "case": "sensor-outdoor-blocked",
+      "request_id": "7aa8e42d-f832-416a-98a9-1745e37df311",
+      "trace_id": "ffc23d0a-cff3-446e-af3b-2122365c77fa",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true,
+      "issue_codes": [
+        "insufficient_inventory"
+      ],
+      "selected": [],
+      "revisions": 1,
+      "citations_checked": 12,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 50458.5,
+      "input_tokens": 3580,
+      "output_tokens": 344,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.0015285499999999998,
+      "generations": [
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 6340.98,
+          "output_tokens_per_second": 489.747
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 4227.01,
+          "output_tokens_per_second": 450.514
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1135.1,
+          "output_tokens_per_second": 22871.332
+        }
+      ]
+    },
+    {
+      "case": "training-clarification",
+      "request_id": "2cf49d55-6ec8-49f2-a2b3-0b45e80c5793",
+      "trace_id": "374de85d-0311-4838-af48-83d29fc6a7d0",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "passed": true,
+      "issue_codes": [
+        "model_uncertainty",
+        "training_required"
+      ],
+      "selected": [
+        "robotics:SOL-01"
+      ],
+      "revisions": 0,
+      "citations_checked": 5,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 26963.61,
+      "input_tokens": 3430,
+      "output_tokens": 315,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00143775,
+      "generations": [
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1209.32,
+          "output_tokens_per_second": 766.674
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1822.85,
+          "output_tokens_per_second": 395.379
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 878.6,
+          "output_tokens_per_second": 14232.492
+        }
+      ]
+    },
+    {
+      "case": "indoor-compatible",
+      "request_id": "31cc047d-665a-47b0-85b6-cfc40e157517",
+      "trace_id": "42ebc062-e6bc-42de-9f58-c0d359232c4a",
+      "expected": "proposed",
+      "actual": "proposed",
+      "passed": true,
+      "issue_codes": [],
+      "selected": [
+        "music:MIC-01"
+      ],
+      "revisions": 0,
+      "citations_checked": 7,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 33318.74,
+      "input_tokens": 3744,
+      "output_tokens": 344,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00158875,
+      "generations": [
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1199.07,
+          "output_tokens_per_second": 444.898
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 5789.68,
+          "output_tokens_per_second": 800.035
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1116.2,
+          "output_tokens_per_second": 34817.21
+        }
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "case": "outdoor-replan",
+      "request_id": "718c469a-953c-4f5a-b035-5612578311d0",
+      "trace_id": "d0821a7c-8cae-442f-9612-51c2e490ffe3",
+      "expected": "proposed",
+      "actual": "proposed",
+      "passed": true,
+      "issue_codes": [],
+      "selected": [
+        "music:MIC-02",
+        "music:MIC-03"
+      ],
+      "revisions": 1,
+      "citations_checked": 16,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 68781.35,
+      "input_tokens": 4090,
+      "output_tokens": 421,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00181655,
+      "generations": [
+        {
+          "stage": "model.intent",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 783.58,
+          "output_tokens_per_second": 24101.83
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 8856.53,
+          "output_tokens_per_second": 394.288
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 7672.85,
+          "output_tokens_per_second": 435.131
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1210.59,
+          "output_tokens_per_second": 38035.21
+        }
+      ]
+    },
+    {
+      "case": "weather-clarification",
+      "request_id": "d619e739-0f5d-4d2e-a0da-e0acc3f59fc3",
+      "trace_id": "454af66b-5ca8-4dd9-a66d-9a35a7d25d9f",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "passed": true,
+      "issue_codes": [
+        "weather_confirmation"
+      ],
+      "selected": [
+        "music:MIC-02",
+        "music:MIC-03"
+      ],
+      "revisions": 1,
+      "citations_checked": 16,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 56609.98,
+      "input_tokens": 4082,
+      "output_tokens": 379,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.0017412,
+      "generations": [
+        {
+          "stage": "model.intent",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1346.68,
+          "output_tokens_per_second": 7532.957
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 11975.72,
+          "output_tokens_per_second": 361.895
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 4231.84,
+          "output_tokens_per_second": 406.025
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1284.29,
+          "output_tokens_per_second": 3817.933
+        }
+      ]
+    },
+    {
+      "case": "wet-event-blocked",
+      "request_id": "924316ba-6432-412b-bf2d-c6b9c856260e",
+      "trace_id": "e6b29cc6-9090-4202-8dbf-ee16892e603b",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true,
+      "issue_codes": [
+        "insufficient_inventory",
+        "policy_dry_only"
+      ],
+      "selected": [],
+      "revisions": 1,
+      "citations_checked": 14,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 36192.84,
+      "input_tokens": 4234,
+      "output_tokens": 348,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00174335,
+      "generations": [
+        {
+          "stage": "model.intent",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 4164.58,
+          "output_tokens_per_second": 10004.002
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 758.83,
+          "output_tokens_per_second": 443.875
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 9967.25,
+          "output_tokens_per_second": 360.712
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 917.48,
+          "output_tokens_per_second": 993.117
+        }
+      ]
+    },
+    {
+      "case": "sensor-outdoor-blocked",
+      "request_id": null,
+      "trace_id": null,
+      "expected": "blocked",
+      "actual": "503",
+      "passed": false,
+      "issue_codes": [],
+      "selected": [],
+      "revisions": 0,
+      "citations_checked": 0,
+      "citation_quote_integrity": false,
+      "model_invoked_tools": [],
+      "latency_ms": 55609.27,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": null,
+      "generations": []
+    },
+    {
+      "case": "sensor-outdoor-blocked",
+      "request_id": "7aa8e42d-f832-416a-98a9-1745e37df311",
+      "trace_id": "ffc23d0a-cff3-446e-af3b-2122365c77fa",
+      "expected": "blocked",
+      "actual": "blocked",
+      "passed": true,
+      "issue_codes": [
+        "insufficient_inventory"
+      ],
+      "selected": [],
+      "revisions": 1,
+      "citations_checked": 12,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 50458.5,
+      "input_tokens": 3580,
+      "output_tokens": 344,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.0015285499999999998,
+      "generations": [
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 6340.98,
+          "output_tokens_per_second": 489.747
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 4227.01,
+          "output_tokens_per_second": 450.514
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1135.1,
+          "output_tokens_per_second": 22871.332
+        }
+      ]
+    },
+    {
+      "case": "training-clarification",
+      "request_id": "2cf49d55-6ec8-49f2-a2b3-0b45e80c5793",
+      "trace_id": "374de85d-0311-4838-af48-83d29fc6a7d0",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "passed": true,
+      "issue_codes": [
+        "model_uncertainty",
+        "training_required"
+      ],
+      "selected": [
+        "robotics:SOL-01"
+      ],
+      "revisions": 0,
+      "citations_checked": 5,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 26963.61,
+      "input_tokens": 3430,
+      "output_tokens": 315,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00143775,
+      "generations": [
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1209.32,
+          "output_tokens_per_second": 766.674
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1822.85,
+          "output_tokens_per_second": 395.379
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 878.6,
+          "output_tokens_per_second": 14232.492
+        }
+      ]
+    },
+    {
+      "case": "indoor-compatible",
+      "request_id": "31cc047d-665a-47b0-85b6-cfc40e157517",
+      "trace_id": "42ebc062-e6bc-42de-9f58-c0d359232c4a",
+      "expected": "proposed",
+      "actual": "proposed",
+      "passed": true,
+      "issue_codes": [],
+      "selected": [
+        "music:MIC-01"
+      ],
+      "revisions": 0,
+      "citations_checked": 7,
+      "citation_quote_integrity": true,
+      "model_invoked_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "latency_ms": 33318.74,
+      "input_tokens": 3744,
+      "output_tokens": 344,
+      "reasoning_tokens": 0,
+      "estimated_model_cost_usd": 0.00158875,
+      "generations": [
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.policy",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 1199.07,
+          "output_tokens_per_second": 444.898
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": null,
+          "output_tokens_per_second": null
+        },
+        {
+          "stage": "model.operations",
+          "model": "gemini-3.1-flash-lite",
+          "ttft_ms": 5789.68,
+          "output_tokens_per_second": 800.035
+        },
+        {
+          "stage": "model.verification",
+          "model": "gemini-3.5-flash-lite",
+          "ttft_ms": 1116.2,
+          "output_tokens_per_second": 34817.21
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Six synthetic acceptance smoke cases, not the full 100-case live benchmark or real student adoption.",
+    "Quote integrity verifies exact source text, not complete semantic faithfulness. No independent judge is included.",
+    "Token counts are provider-reported; cost is not an invoice. No cost savings or general accuracy claim is inferred.",
+    "Resume preserves failed attempts. Token totals cover recorded provider usage; failed calls may lack usage metadata.",
+    "Cost uses configured standard paid token rates, including reported reasoning tokens, and excludes embeddings, infrastructure, free-tier allowances, and caching discounts."
+  ],
+  "known_model_cost_usd": 0.00985615,
+  "priced_attempts": 6,
+  "reasoning_tokens": 0
+}
