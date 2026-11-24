@@ -21,7 +21,7 @@ class BorrowingService:
     def __init__(self, db, settings, planner, tracer):
         self.db, self.settings, self.planner, self.tracer = db, settings, planner, tracer
 
-    def create(self, user, lab_id, payload, key):
+    def create(self, user, lab_id, payload, key, event_sink=None):
         if not 1 <= len(key) <= 100:
             raise HTTPException(422, "Provide an Idempotency-Key of 1 to 100 characters")
         with self.db.session(serialized=True) as session:
@@ -42,10 +42,10 @@ class BorrowingService:
             session.add(request)
             session.flush()
             request_id = request.id
-        return self.analyze(user, lab_id, request_id)
+        return self.analyze(user, lab_id, request_id, event_sink=event_sink)
 
-    def analyze(self, user, lab_id, request_id, revised_payload=None):
-        trace = InvestigationTrace(self.tracer, lab_id, self.settings.ai_mode)
+    def analyze(self, user, lab_id, request_id, revised_payload=None, event_sink=None):
+        trace = InvestigationTrace(self.tracer, lab_id, self.settings.ai_mode, event_sink=event_sink)
         try:
             with self.db.session() as session:
                 require_lab(session, user, lab_id)
@@ -56,10 +56,12 @@ class BorrowingService:
                     raise HTTPException(409, "This request cannot be revised")
                 lab = session.get(Lab, lab_id)
                 payload = revised_payload or BorrowInput.model_validate(request.payload)
+                trace.emit("run.started", request_id=request_id, mode=self.settings.ai_mode)
                 revision = request.plan.get("analysis_revision", 0) + 1
                 thread_id = lab_id + ":" + request_id + ":" + str(revision)
                 plan = self.planner.analyze(session, lab, payload, trace, thread_id)
                 plan["analysis_revision"] = revision
+                plan["activity"] = list(trace.events)
                 lab_version = lab.version
             with self.db.session(serialized=True) as session:
                 request = session.get(BorrowRequest, request_id, with_for_update=True)
@@ -75,10 +77,6 @@ class BorrowingService:
         except HTTPException:
             raise
         except Exception as exc:
-            with self.db.session(serialized=True) as session:
-                request = session.get(BorrowRequest, request_id)
-                if request and request.status == "analyzing":
-                    request.status = "analysis_failed"
             code = getattr(exc, "code", None)
             message = "Analysis failed (" + type(exc).__name__ + "). Check provider configuration or retry."
             if code == 429:
@@ -87,6 +85,14 @@ class BorrowingService:
                 message = "Gemini is temporarily unavailable. Please retry this request."
             elif code in {401, 403}:
                 message = "Gemini access was denied. Check the server's API key and model permissions."
+            trace.emit("run.failed", request_id=request_id, message=message + " No booking was made.")
+            with self.db.session(serialized=True) as session:
+                request = session.get(BorrowRequest, request_id)
+                if request and request.status in {"analyzing", "analysis_failed"}:
+                    request.status = "analysis_failed"
+                    request.plan = {**request.plan, "activity": list(trace.events), "trace_id": trace.id, "mode": self.settings.ai_mode}
+                elif request and request.status in {"proposed", "blocked", "needs_clarification"}:
+                    request.plan = {**request.plan, "last_attempt": {"status": "failed", "activity": list(trace.events), "trace_id": trace.id}}
             raise HTTPException(503, message + " No booking was made.", headers={"X-LabOps-Trace-ID": trace.id}) from exc
         finally:
             self.persist_trace(trace)

@@ -1,0 +1,242 @@
+.checking-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas: "inputs progress" "error progress" "actions progress";
+  gap: 20px 28px;
+  align-items: start;
+}
+.checking-layout .request-inputs,
+.checking-layout .request-run-summary {
+  grid-area: inputs;
+}
+.checking-layout #plan-progress {
+  grid-area: progress;
+  min-width: 0;
+}
+.checking-layout #plan-error {
+  grid-area: error;
+}
+.checking-layout .form-actions {
+  grid-area: actions;
+  margin-top: 0;
+  align-self: start;
+}
+dialog.with-activity {
+  max-width: 1120px;
+}
+.request-run-summary {
+  border-top: 2px solid var(--accent);
+  padding: 20px 0;
+}
+.request-run-summary h3 {
+  font-size: 18px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.request-run-summary p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.activity-panel {
+  background: #f3f0e7;
+  border: 1px solid #d4cdbf;
+  border-radius: 4px;
+  padding: 20px;
+  max-height: 68dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.activity-header h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.activity-badge {
+  font: 9px var(--mono);
+  background: #e6eddf;
+  color: #3c5c2e;
+  padding: 5px 7px;
+  white-space: nowrap;
+  border-radius: 2px;
+}
+.activity-current {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 20px 0 5px;
+}
+.activity-subtext {
+  font-size: 11px;
+  color: #655e52;
+  margin: 0 0 20px;
+  line-height: 1.7;
+}
+.activity-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.activity-step {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid #dfd9cd;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.activity-step small {
+  color: #655e52;
+  font: 9px var(--mono);
+}
+.activity-step-marker {
+  color: #4e663f;
+}
+.activity-step.running .activity-step-marker {
+  color: var(--accent);
+  animation: activity-pulse 1.4s ease-in-out infinite;
+}
+.activity-step.failed .activity-step-marker {
+  color: #923719;
+}
+.activity-step.failed small {
+  color: #923719;
+}
+.activity-equipment:empty,
+.activity-findings:empty,
+.activity-metrics:empty {
+  display: none;
+}
+.activity-equipment {
+  padding: 14px 16px;
+  background: #e9e6db;
+  border: 1px solid #d4cdbf;
+  margin: 16px 0;
+}
+.activity-panel h4 {
+  font-size: 12px;
+  margin: 0 0 10px;
+  font-weight: 650;
+}
+.activity-equipment ul {
+  margin: 0;
+  padding-left: 17px;
+  font: 11px/1.9 var(--mono);
+}
+.activity-finding {
+  padding: 15px;
+  border: 1px solid #d9c8a3;
+  background: #f3e9d4;
+  margin: 15px 0;
+}
+.activity-finding p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 8px 0;
+}
+.activity-replan {
+  border-left: 3px solid var(--accent);
+}
+.activity-cleared {
+  background: #e7ecdf;
+  border-color: #cbd2bd;
+}
+.activity-sources {
+  padding-top: 16px;
+  border-top: 1px solid #d4cdbf;
+  margin-top: 20px;
+}
+.activity-sources > summary {
+  font-size: 12px;
+  font-weight: 600;
+}
+.activity-citation {
+  padding: 13px 0;
+  border-bottom: 1px solid #d9d1c1;
+}
+.activity-source-name {
+  font: 10px/1.7 var(--mono);
+  color: #65513c;
+}
+.activity-citation blockquote {
+  font-size: 12px;
+  margin: 8px 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+.activity-citation small {
+  font: 9px/1.7 var(--mono);
+  color: #655e52;
+}
+.activity-full-passage {
+  font-size: 11px;
+  line-height: 1.8;
+}
+.activity-full-passage p {
+  white-space: pre-wrap;
+}
+.activity-metrics {
+  padding: 14px 0 0;
+  font: 10px/1.8 var(--mono);
+  color: #5f594e;
+}
+.activity-footnote {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #655e52;
+  margin: 16px 0 0;
+}
+.activity-history {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.activity-history > summary {
+  font-size: 13px;
+  font-weight: 600;
+}
+.activity-history .activity-panel {
+  margin-top: 16px;
+  max-height: 65dvh;
+}
+.activity-panel[data-status="failed"] .activity-badge,
+.activity-panel[data-status="interrupted"] .activity-badge {
+  background: #f3dfd3;
+  color: #923719;
+}
+@keyframes activity-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-step.running .activity-step-marker {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .checking-layout {
+    display: block;
+  }
+  .activity-panel {
+    padding: 17px;
+    max-height: 65dvh;
+  }
+  .activity-step {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+  .activity-step small {
+    grid-column: 2;
+  }
+  .checking-layout .form-actions {
+    margin-top: 22px;
+  }
+  .request-run-summary {
+    padding: 16px 0;
+  }
+}

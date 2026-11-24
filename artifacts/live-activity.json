@@ -1,0 +1,37 @@
+{
+  "verified_at": "2026-11-24T11:14:33.217399+00:00",
+  "mode": "gemini",
+  "request_id": "3b1f9870-669e-44fb-977b-e5cd228659d1",
+  "trace_id": "ae686da0-f2bb-44b9-aff0-f7ba11ddc970",
+  "analysis_revision": 2,
+  "status": "proposed",
+  "selected": [
+    "music:MIC-02",
+    "music:MIC-03"
+  ],
+  "activity_events": 52,
+  "first_activity_ms": 7.4,
+  "first_retrieval_ms": 14506.9,
+  "first_replan_ms": 40266.1,
+  "last_recorded_activity_ms": 43030.1,
+  "verifier_model_calls": 2,
+  "quote_integrity": true,
+  "observed_in_progress_browser": {
+    "request_dialog_open": true,
+    "result_dialog_open": false,
+    "current_agent": "Operations agent",
+    "retrieved_passages": 7
+  },
+  "mobile_layout": {
+    "viewport_width": 390,
+    "page_width": 390,
+    "dialog_width": 358,
+    "horizontal_overflow": false
+  },
+  "passed": true,
+  "limitations": [
+    "Synthetic equipment and policies; one created request and one revision, not broad live accuracy evidence.",
+    "In-progress browser observation was captured on the initial run; event timings and final audit counts are from the subsequent revision.",
+    "This verifies a local SSE workflow, not durable distributed job execution or a Cloud Run deployment."
+  ]
+}

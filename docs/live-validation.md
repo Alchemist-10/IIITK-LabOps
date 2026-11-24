@@ -14,6 +14,8 @@ Newer Flash models returned capacity/deadline errors during setup, while the Pro
 
 ## Acceptance smoke test
 
+This six-case report is the baseline recorded before live activity streaming. The later [live activity validation](live-activity.md) also checks the panel and the additional final replacement audit.
+
 The [raw report](../artifacts/live-smoke.json) preserves the final outcome for each case and every attempt:
 
 | Case | Verified outcome |

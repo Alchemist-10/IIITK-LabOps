@@ -32,6 +32,7 @@ uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
 ## What works
 
 - Student planning, clarification, proposal revision, request tracking, and a manager review/collection/return workflow.
+- Live agent activity in the request dialog: actual stage starts/completions, retrieved passages, candidate equipment, cited exclusions, and replanning. Completed/failed checks retain a recorded activity history.
 - Individual inventory units with maintenance state; staff-only status changes.
 - Policy/manual ingestion from text PDFs, Markdown, and text, with versioned source passages.
 - Hybrid retrieval scoped to the authenticated lab; actual pgvector distance queries on PostgreSQL.
@@ -51,6 +52,8 @@ uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
 5. Submit a competing request for the same units/time. The approval transaction rechecks availability.
 
 The backend always enforces booking rules. A model cannot approve a request or override equipment state.
+
+During the check, the live activity panel shows each agent running and fills **Retrieved guidance** with exact excerpts, source versions, pages, and retrieval scores. The **Replanning** box explains equipment exclusions with citations and updates the candidate units. Gemini audits the replacement selection again. When the result opens, expand **Agent activity history** to review the saved run. See [live activity](docs/live-activity.md) for the stream contract and verified behavior.
 
 ## Architecture
 

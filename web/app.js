@@ -186,12 +186,15 @@ async function loadLabs() {
   await refresh();
 }
 async function refresh() {
+  const ownerToken = state.token,
+    labId = state.lab?.id;
   if (state.lab) {
     const results = await Promise.all([
       api("/labs/" + state.lab.id + "/assets"),
       api("/labs/" + state.lab.id + "/requests"),
       api("/labs/" + state.lab.id + "/documents"),
     ]);
+    if (state.token !== ownerToken || state.lab?.id !== labId) return;
     [state.assets, state.requests, state.documents] = results;
   } else {
     state.assets = [];
@@ -686,6 +689,8 @@ function bindOnboarding() {
 }
 function requestForm(category = null, existing = null) {
   state.editing = existing;
+  state.activeSubmission = null;
+  dialog.classList.remove("with-activity");
   const payload = existing?.payload || {};
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -709,7 +714,7 @@ function requestForm(category = null, existing = null) {
   dialog.innerHTML =
     "<div class='dialog-header'><div><h2 id='request-title'>" +
     (existing ? "Update your request" : "Request equipment") +
-    "</h2><p>We’ll check the equipment and relevant guidance.</p></div><button class='close' data-close='request-dialog' aria-label='Close request form'>×</button></div><form class='dialog-body' id='borrow-form'><div class='form-field'><label for='event-message'>Describe your event or project</label><textarea id='event-message' name='message' required placeholder='Two microphones for our outdoor club performance…'>" +
+    "</h2><p>We’ll check the equipment and relevant guidance.</p></div><button class='close' data-close='request-dialog' aria-label='Close request form'>×</button></div><form class='dialog-body' id='borrow-form'><div class='request-inputs'><div class='form-field'><label for='event-message'>Describe your event or project</label><textarea id='event-message' name='message' required placeholder='Two microphones for our outdoor club performance…'>" +
     e(payload.message || "") +
     "</textarea></div><div class='form-row'><div class='form-field'><label for='equipment-category'>Equipment</label><select id='equipment-category' name='category'><option value=''>Detect from my description</option>" +
     state.lab.config.categories
@@ -767,7 +772,7 @@ function requestForm(category = null, existing = null) {
         e(Object.values(state.lab.config.training_required).join(", ")) +
         " training. The manager will verify this.</span></label>"
       : "") +
-    "<div id='plan-progress'></div><div id='plan-error'></div><div class='form-actions'><button type='button' class='secondary' data-close='request-dialog'>Cancel</button><button class='primary' type='submit'>" +
+    "</div><div id='plan-progress'></div><div id='plan-error'></div><div class='form-actions'><button type='button' class='secondary' data-close='request-dialog'>Cancel</button><button class='primary' type='submit'>" +
     icon("shield") +
     "Check and prepare request</button></div></form>";
   dialog.showModal();
@@ -797,11 +802,45 @@ async function submitPlan(event) {
       ? Object.values(state.lab.config.training_required)
       : [],
   };
+
   const button = form.querySelector("button[type=submit]");
+  const cancel = form.querySelector("[data-close]");
+  const inputs = form.querySelector(".request-inputs");
+  const progress = form.querySelector("#plan-progress");
+  const originalLabel = button.innerHTML;
+  const ownerToken = state.token,
+    labId = state.lab.id;
+  const submission = crypto.randomUUID();
+  state.activeSubmission = submission;
+  let requestId = form.dataset.requestId || state.editing?.id;
   button.disabled = true;
-  document.querySelector("#plan-error").textContent = "";
-  document.querySelector("#plan-progress").innerHTML =
-    "<div class='planner-progress'><span class='spinner'></span>Checking guidance, availability, and equipment compatibility…</div>";
+  cancel.textContent = "Close · check continues";
+  for (const field of inputs.querySelectorAll("input,select,textarea"))
+    field.disabled = true;
+  inputs.hidden = true;
+  form.querySelector(".request-run-summary")?.remove();
+  const summary = document.createElement("div");
+  summary.className = "request-run-summary";
+  for (const [tag, text] of [
+    ["div", "YOUR REQUEST"],
+    ["h3", payload.message],
+    ["p", date(payload.starts_at) + " — " + date(payload.ends_at)],
+    ["p", human(payload.environment) + " · " + human(payload.weather)],
+    ["p", "Phantom power: " + human(payload.phantom_power)],
+  ]) {
+    const row = document.createElement(tag);
+    row.textContent = text;
+    if (tag === "div") row.className = "eyebrow";
+    summary.append(row);
+  }
+  inputs.after(summary);
+  form.classList.add("checking-layout");
+  dialog.classList.add("with-activity");
+  form.querySelector("#plan-error").textContent = "";
+  const activity = LabOpsActivity.createPanel(progress, {
+    mode: state.health.mode,
+  });
+  activity.panel.scrollIntoView({ block: "nearest" });
   const serialized = JSON.stringify(payload);
   if (form.dataset.lastPayload !== serialized) {
     form.dataset.key = crypto.randomUUID();
@@ -809,25 +848,89 @@ async function submitPlan(event) {
   }
   try {
     const path =
-      "/labs/" +
-      state.lab.id +
+      "/api/labs/" +
+      labId +
       "/requests" +
-      (state.editing ? "/" + state.editing.id : "");
-    const result = await api(path, {
-      method: state.editing ? "PUT" : "POST",
-      body: serialized,
-      headers: { "Idempotency-Key": form.dataset.key },
-    });
-    dialog.close();
+      (requestId ? "/" + requestId : "") +
+      "/stream";
+    const result = await LabOpsActivity.submit(
+      path,
+      {
+        method: requestId ? "PUT" : "POST",
+        body: serialized,
+        headers: {
+          Authorization: "Bearer " + ownerToken,
+          "Content-Type": "application/json",
+          "Idempotency-Key": form.dataset.key,
+        },
+      },
+      (event) => {
+        if (event.type === "run.started") {
+          requestId = event.data.request_id;
+          form.dataset.requestId = requestId;
+        }
+        activity.receive(event);
+      },
+    );
+    activity.finish(result.status);
+    if (state.token !== ownerToken || state.lab?.id !== labId) return;
+    const showResult =
+      state.activeSubmission === submission && dialog.open && form.isConnected;
+    if (showResult) dialog.close();
     await refresh();
-    openDetail(result);
+    if (
+      showResult &&
+      state.activeSubmission === submission &&
+      state.token === ownerToken &&
+      state.lab?.id === labId &&
+      !dialog.open
+    )
+      openDetail(result, true);
+    else toast("Your check finished. Open Requests to review it.");
   } catch (error) {
-    document.querySelector("#plan-progress").textContent = "";
-    document.querySelector("#plan-error").innerHTML =
-      "<div class='error-message'>" + e(error.message) + "</div>";
-    button.disabled = false;
+    activity.finish(
+      error.interrupted ? "interrupted" : "failed",
+      error.message,
+    );
+    if (state.token !== ownerToken || !form.isConnected) return;
+    if (error.httpStatus === 401) {
+      dialog.close();
+      state.token = null;
+      state.user = null;
+      localStorage.removeItem("labops-token");
+      renderLogin();
+      return;
+    }
+    const errorBox = form.querySelector("#plan-error");
+    const message = document.createElement("div");
+    message.className = "error-message";
+    message.textContent = error.message;
+    errorBox.replaceChildren(message);
+    cancel.textContent = "Close";
+    if (error.interrupted) {
+      button.textContent = "Status unknown";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "secondary";
+      open.textContent = "Open Requests";
+      open.onclick = async () => {
+        dialog.close();
+        state.activeSubmission = null;
+        state.page = "requests";
+        await refresh();
+      };
+      errorBox.append(open);
+    } else {
+      inputs.hidden = false;
+      summary.remove();
+      for (const field of inputs.querySelectorAll("input,select,textarea"))
+        field.disabled = false;
+      button.innerHTML = originalLabel;
+      button.disabled = false;
+    }
   }
 }
+
 function citation(c) {
   return (
     "<div class='citation'>“" +
@@ -841,7 +944,7 @@ function citation(c) {
     "</small></div>"
   );
 }
-function openDetail(request) {
+function openDetail(request, showActivity = false) {
   const plan = request.plan || {};
   detail.innerHTML =
     "<div class='dialog-header'><div><h2 id='detail-title'>Request details</h2><p>" +
@@ -860,7 +963,7 @@ function openDetail(request) {
     e(human(plan.payload?.environment || request.payload.environment)) +
     " · " +
     e(state.lab.name) +
-    "</div><div class='pipeline'><span>Request understood</span><span>Guidance retrieved</span><span>Availability checked</span><span>Compatibility verified</span></div><div class='plan-summary'>" +
+    "</div><div class='plan-summary'>" +
     e(
       plan.summary ||
         "Analysis has not completed. Update the request to retry.",
@@ -903,7 +1006,7 @@ function openDetail(request) {
     (plan.citations?.map(citation).join("") ||
       plan.evidence?.slice(0, 2).map(citation).join("") ||
       "<p class='muted'>No supporting passages available.</p>") +
-    "<div id='decision-error'></div><div class='form-actions'>" +
+    "<div data-activity-history></div><div id='decision-error'></div><div class='form-actions'>" +
     (request.user_id === state.user.id &&
     ["proposed", "blocked", "needs_clarification", "analysis_failed"].includes(
       request.status,
@@ -932,12 +1035,43 @@ function openDetail(request) {
     "</div><p class='footnote'>" +
     (plan.mode === "offline" ? "Offline verification baseline · " : "") +
     "A proposal holds no equipment until an authorized manager approves it.</p></div>";
+
+  const holder = detail.querySelector("[data-activity-history]");
+  const histories = [];
+  if (plan.activity?.length)
+    histories.push({
+      events: plan.activity,
+      failed: request.status === "analysis_failed",
+      label: "Agent activity history",
+    });
+  if (plan.last_attempt?.activity?.length)
+    histories.push({
+      events: plan.last_attempt.activity,
+      failed: true,
+      label: "Latest check · failed attempt",
+    });
+  for (const run of histories) {
+    const disclosure = document.createElement("details");
+    disclosure.className = "activity-history";
+    disclosure.open = showActivity;
+    const title = document.createElement("summary");
+    title.textContent = run.label;
+    const target = document.createElement("div");
+    disclosure.append(title, target);
+    holder.append(disclosure);
+    LabOpsActivity.history(target, run.events, {
+      mode: plan.mode,
+      failed: run.failed,
+    });
+  }
   if (!detail.open) detail.showModal();
 }
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.close) {
+    if (button.dataset.close === "request-dialog")
+      state.activeSubmission = null;
     document.getElementById(button.dataset.close).close();
     return;
   }
@@ -1039,6 +1173,9 @@ document.addEventListener("click", async (event) => {
     await login("aarav@labops.demo", "labops-demo");
   if (button.dataset.action === "demo-manager")
     await login("meera@labops.demo", "labops-demo");
+});
+dialog.addEventListener("cancel", () => {
+  state.activeSubmission = null;
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && document.querySelector("#sidebar.open")) {

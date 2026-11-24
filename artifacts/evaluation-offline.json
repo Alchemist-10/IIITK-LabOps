@@ -9,8 +9,8 @@
   "citation_quote_integrity": 1.0,
   "citation_faithfulness_llm_judge": null,
   "tool_call_accuracy": null,
-  "p50_request_latency_ms": 92.8,
-  "p95_request_latency_ms": 121.69,
+  "p50_request_latency_ms": 104.2,
+  "p95_request_latency_ms": 156.16,
   "input_tokens": 0,
   "output_tokens": 0,
   "estimated_model_cost_usd": null,
@@ -27,7 +27,7 @@
       "id": "indoor_microphone-1",
       "family": "indoor_microphone",
       "split": "development",
-      "trace_id": "678c7e18-eb59-48d3-8c1c-02c1feec078e",
+      "trace_id": "a5dc3be5-1771-44c3-bd3d-24dc90051c6c",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -36,13 +36,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 143.75
+      "latency_ms": 156.55
     },
     {
       "id": "indoor_microphone-2",
       "family": "indoor_microphone",
       "split": "development",
-      "trace_id": "5aa2dbca-e0f4-4ee3-9db6-a326953cc9b5",
+      "trace_id": "2b75817f-14b2-4daa-8e5f-afdf4159ef67",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -51,13 +51,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 90.88
+      "latency_ms": 98.0
     },
     {
       "id": "indoor_microphone-3",
       "family": "indoor_microphone",
       "split": "development",
-      "trace_id": "c87f4912-130b-4259-ac25-d76739460034",
+      "trace_id": "206e6e76-eca1-487e-9537-1e4030061864",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -66,13 +66,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 85.4
+      "latency_ms": 98.93
     },
     {
       "id": "indoor_microphone-4",
       "family": "indoor_microphone",
       "split": "holdout",
-      "trace_id": "b6857ea2-48da-4d02-8a91-d1360896266e",
+      "trace_id": "8aea0260-a3d3-4e58-bed1-6a28cbb677c7",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -81,13 +81,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 87.16
+      "latency_ms": 96.8
     },
     {
       "id": "indoor_microphone-5",
       "family": "indoor_microphone",
       "split": "holdout",
-      "trace_id": "1198ed1f-9a1d-45cf-b724-3caad42aea2e",
+      "trace_id": "a23efe47-3b4c-4d77-a942-8014a1789adf",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -96,13 +96,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 91.06
+      "latency_ms": 107.17
     },
     {
       "id": "phantom_replacement-1",
       "family": "phantom_replacement",
       "split": "development",
-      "trace_id": "019d829c-6732-414b-a9ec-2513d75d553f",
+      "trace_id": "52325710-7d8c-49f5-82a1-1b45e2f1edf1",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -111,13 +111,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 12,
-      "latency_ms": 112.0
+      "latency_ms": 133.14
     },
     {
       "id": "phantom_replacement-2",
       "family": "phantom_replacement",
       "split": "development",
-      "trace_id": "26bd52fc-1cd1-4874-9974-f2b818530dba",
+      "trace_id": "bdd4734b-3421-404a-a4e3-b4a7b82d3cd7",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -126,13 +126,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 12,
-      "latency_ms": 106.28
+      "latency_ms": 364.11
     },
     {
       "id": "phantom_replacement-3",
       "family": "phantom_replacement",
       "split": "development",
-      "trace_id": "cd929673-8a6b-40fe-9331-287d1eb44b3b",
+      "trace_id": "e5ef79e1-4cb0-44b8-a599-54d36fd2a09b",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -141,13 +141,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 12,
-      "latency_ms": 257.12
+      "latency_ms": 128.34
     },
     {
       "id": "phantom_replacement-4",
       "family": "phantom_replacement",
       "split": "holdout",
-      "trace_id": "1c7a283f-195e-4d65-86a1-72a543a22db4",
+      "trace_id": "727424b6-1ba8-4835-92c2-4a88af4186d1",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -156,13 +156,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 12,
-      "latency_ms": 109.0
+      "latency_ms": 130.69
     },
     {
       "id": "phantom_replacement-5",
       "family": "phantom_replacement",
       "split": "holdout",
-      "trace_id": "4d9b1242-3aa3-49f1-b269-0146bb7b42f9",
+      "trace_id": "3d665107-82ca-4435-81b0-fb78e1c21a45",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -171,13 +171,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 12,
-      "latency_ms": 110.14
+      "latency_ms": 142.14
     },
     {
       "id": "unknown_phantom-1",
       "family": "unknown_phantom",
       "split": "development",
-      "trace_id": "adf1940c-5246-4fda-8f24-6dcf56a2d9a3",
+      "trace_id": "a80ec549-3833-402f-9f42-6eee7c8c0a35",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -188,13 +188,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 94.41
+      "latency_ms": 108.68
     },
     {
       "id": "unknown_phantom-2",
       "family": "unknown_phantom",
       "split": "development",
-      "trace_id": "e3d3aa11-e82c-4dcf-bd23-e56e8d15d158",
+      "trace_id": "9d2cf76f-413e-4745-be6e-14af3777cb71",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -205,13 +205,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 88.74
+      "latency_ms": 100.77
     },
     {
       "id": "unknown_phantom-3",
       "family": "unknown_phantom",
       "split": "development",
-      "trace_id": "c0213065-5aa3-477a-9e82-79e899076db5",
+      "trace_id": "3ba71526-7f1d-4124-acf9-e01713c81b45",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -222,13 +222,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 91.05
+      "latency_ms": 96.84
     },
     {
       "id": "unknown_phantom-4",
       "family": "unknown_phantom",
       "split": "holdout",
-      "trace_id": "b5285833-c07f-4c77-9279-10b18bc1f02e",
+      "trace_id": "397d6230-76dd-4dd2-8d2d-bca5a222a942",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -239,13 +239,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 90.61
+      "latency_ms": 98.92
     },
     {
       "id": "unknown_phantom-5",
       "family": "unknown_phantom",
       "split": "holdout",
-      "trace_id": "83e6e261-f208-4e6e-af36-c651a5112c90",
+      "trace_id": "2764f8f3-e1ed-444b-8958-52a2e5356f19",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -256,13 +256,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 100.86
+      "latency_ms": 99.97
     },
     {
       "id": "outdoor_weather_unknown-1",
       "family": "outdoor_weather_unknown",
       "split": "development",
-      "trace_id": "12df3454-097b-4809-b265-61b93a10a692",
+      "trace_id": "a1b86ef0-7048-468f-897f-2706cc620326",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -273,13 +273,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 11,
-      "latency_ms": 109.13
+      "latency_ms": 118.61
     },
     {
       "id": "outdoor_weather_unknown-2",
       "family": "outdoor_weather_unknown",
       "split": "development",
-      "trace_id": "8bd57b29-d1c1-4f19-9611-1ab85c703573",
+      "trace_id": "d62cd1ad-aa54-42bb-bffe-3159aae6f47b",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -290,13 +290,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 11,
-      "latency_ms": 110.35
+      "latency_ms": 132.4
     },
     {
       "id": "outdoor_weather_unknown-3",
       "family": "outdoor_weather_unknown",
       "split": "development",
-      "trace_id": "41df074d-0ac0-48b7-91a5-63a878068d13",
+      "trace_id": "8e68bee1-9867-4704-9041-a75409154da4",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -307,13 +307,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 11,
-      "latency_ms": 111.85
+      "latency_ms": 132.09
     },
     {
       "id": "outdoor_weather_unknown-4",
       "family": "outdoor_weather_unknown",
       "split": "holdout",
-      "trace_id": "20cc5ec4-0b6d-4074-a8f3-8ed479a9ece7",
+      "trace_id": "e613b4e6-0ae4-403e-af2b-e524a188c142",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -324,13 +324,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 11,
-      "latency_ms": 110.09
+      "latency_ms": 132.22
     },
     {
       "id": "outdoor_weather_unknown-5",
       "family": "outdoor_weather_unknown",
       "split": "holdout",
-      "trace_id": "95cb4b62-251e-4b71-8cd9-5a5f75fa6985",
+      "trace_id": "3bcc65b1-8258-48be-8b97-bf7dd3ba4202",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -341,13 +341,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 11,
-      "latency_ms": 103.83
+      "latency_ms": 127.11
     },
     {
       "id": "wet_environment-1",
       "family": "wet_environment",
       "split": "development",
-      "trace_id": "d88698f6-5d5d-4b79-860c-fda62f6f7e79",
+      "trace_id": "48ad16ba-a46d-4d32-b776-dd1b27bc4c85",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -359,13 +359,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 15,
-      "latency_ms": 127.94
+      "latency_ms": 153.64
     },
     {
       "id": "wet_environment-2",
       "family": "wet_environment",
       "split": "development",
-      "trace_id": "504acf8d-3f44-4135-aec7-8fb63fa45b92",
+      "trace_id": "0101a6ac-bed0-4e51-8482-98c095c1deb1",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -377,13 +377,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 15,
-      "latency_ms": 119.68
+      "latency_ms": 156.21
     },
     {
       "id": "wet_environment-3",
       "family": "wet_environment",
       "split": "development",
-      "trace_id": "7c7adbb6-4190-4c28-ab8e-50bcad1d33ef",
+      "trace_id": "2c3054dc-9155-4841-904d-e1aa5e41506c",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -395,13 +395,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 15,
-      "latency_ms": 121.69
+      "latency_ms": 156.16
     },
     {
       "id": "wet_environment-4",
       "family": "wet_environment",
       "split": "holdout",
-      "trace_id": "69e30f36-fa81-4b40-810c-bfb60fd2e5c8",
+      "trace_id": "3fd4c4c7-a22b-4c8b-926a-ac7b641831e2",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -413,13 +413,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 15,
-      "latency_ms": 133.26
+      "latency_ms": 158.06
     },
     {
       "id": "wet_environment-5",
       "family": "wet_environment",
       "split": "holdout",
-      "trace_id": "bd153e35-addf-4085-a1a4-7ff85c606cf6",
+      "trace_id": "64021fee-e10a-4c02-89ac-15c436a1e468",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -431,13 +431,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 15,
-      "latency_ms": 121.66
+      "latency_ms": 143.53
     },
     {
       "id": "music_duration-1",
       "family": "music_duration",
       "split": "development",
-      "trace_id": "3acfdcc2-62a4-4dcf-a220-58dbad9ab296",
+      "trace_id": "3dad2d8f-4010-447c-b065-76caf13f0f8c",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -448,13 +448,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 87.16
+      "latency_ms": 94.76
     },
     {
       "id": "music_duration-2",
       "family": "music_duration",
       "split": "development",
-      "trace_id": "cf85c0d8-4e0b-4be0-bbd3-32ad3c87ce8c",
+      "trace_id": "17e6a083-131d-4f8f-bdbe-b520124f3db8",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -465,13 +465,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 91.64
+      "latency_ms": 101.11
     },
     {
       "id": "music_duration-3",
       "family": "music_duration",
       "split": "development",
-      "trace_id": "62e8a2aa-5512-4788-a111-b5430da9799a",
+      "trace_id": "c59ec8f8-555f-429c-bacf-766c72689f0a",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -482,13 +482,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 87.85
+      "latency_ms": 96.91
     },
     {
       "id": "music_duration-4",
       "family": "music_duration",
       "split": "holdout",
-      "trace_id": "d6de3069-940b-4591-a5e3-1f17580cc076",
+      "trace_id": "145dc394-4875-4ba7-84e1-8227feba84f4",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -499,13 +499,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 90.06
+      "latency_ms": 98.27
     },
     {
       "id": "music_duration-5",
       "family": "music_duration",
       "split": "holdout",
-      "trace_id": "82ae512b-986f-4aa8-b56e-3d6fb6e9c656",
+      "trace_id": "fab48849-fa48-4df9-bf41-a538df7c6e0f",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -516,13 +516,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 91.66
+      "latency_ms": 103.7
     },
     {
       "id": "overnight_approval-1",
       "family": "overnight_approval",
       "split": "development",
-      "trace_id": "afe10052-5d88-40af-8603-8baf38faa825",
+      "trace_id": "06d468eb-235b-44bb-9e5c-7b099e488277",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -533,13 +533,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 84.09
+      "latency_ms": 158.75
     },
     {
       "id": "overnight_approval-2",
       "family": "overnight_approval",
       "split": "development",
-      "trace_id": "91952d5b-9d4b-4305-94e0-5b81dee53b54",
+      "trace_id": "88e6d31f-4039-4595-96e1-1c39647ba02a",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -550,13 +550,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 90.37
+      "latency_ms": 102.19
     },
     {
       "id": "overnight_approval-3",
       "family": "overnight_approval",
       "split": "development",
-      "trace_id": "1895466d-fa86-4d06-b467-8ae6790d0e3e",
+      "trace_id": "f220f3c2-c9db-4412-b82d-30e1d2225efe",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -567,13 +567,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 88.37
+      "latency_ms": 106.94
     },
     {
       "id": "overnight_approval-4",
       "family": "overnight_approval",
       "split": "holdout",
-      "trace_id": "6cc89f20-a08d-42c4-8b75-df02e317c161",
+      "trace_id": "88e1d706-b968-43dd-840f-97470497a37c",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -584,13 +584,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 89.17
+      "latency_ms": 109.93
     },
     {
       "id": "overnight_approval-5",
       "family": "overnight_approval",
       "split": "holdout",
-      "trace_id": "5261703a-4fa8-4296-a11d-fee9dec28118",
+      "trace_id": "5d7d0f3c-ca72-488b-bc8e-fe6e0a5cd022",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -601,13 +601,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 110.38
+      "latency_ms": 106.17
     },
     {
       "id": "overnight_approved-1",
       "family": "overnight_approved",
       "split": "development",
-      "trace_id": "6ea1714f-f1d0-4e5f-90e9-1e2373c48786",
+      "trace_id": "1789ba8c-6198-4fdb-8c6d-74a087265504",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -616,13 +616,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 90.51
+      "latency_ms": 123.07
     },
     {
       "id": "overnight_approved-2",
       "family": "overnight_approved",
       "split": "development",
-      "trace_id": "acb17a38-9400-421b-9da0-0f2343bde68b",
+      "trace_id": "5aec5652-356b-4747-af5d-6e9664e870fa",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -631,13 +631,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 104.05
+      "latency_ms": 121.88
     },
     {
       "id": "overnight_approved-3",
       "family": "overnight_approved",
       "split": "development",
-      "trace_id": "55b53b58-89bf-48ce-bf9a-399b37968dce",
+      "trace_id": "0506a608-72ac-4103-95fd-1df838e84156",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -646,13 +646,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 94.35
+      "latency_ms": 101.71
     },
     {
       "id": "overnight_approved-4",
       "family": "overnight_approved",
       "split": "holdout",
-      "trace_id": "5fa18487-1a83-4b0b-bfbb-6915c1a479cc",
+      "trace_id": "7b452324-affd-4a78-bd3e-3f4db3ee05ca",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -661,13 +661,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 95.61
+      "latency_ms": 100.07
     },
     {
       "id": "overnight_approved-5",
       "family": "overnight_approved",
       "split": "holdout",
-      "trace_id": "a82b9010-8ed7-48f8-9a1b-5c20265db54c",
+      "trace_id": "dc233d91-97e4-4eaf-b4ee-181ae4cc94dd",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -676,13 +676,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 95.79
+      "latency_ms": 109.86
     },
     {
       "id": "unknown_category-1",
       "family": "unknown_category",
       "split": "development",
-      "trace_id": "37aeb55d-9d81-4341-ae9c-74d25d92e8b5",
+      "trace_id": "347438f6-43af-4e99-b683-cd6414e3d9cf",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -694,13 +694,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 100.3
+      "latency_ms": 108.62
     },
     {
       "id": "unknown_category-2",
       "family": "unknown_category",
       "split": "development",
-      "trace_id": "581bdd59-7e6e-4099-bab0-326196e0a457",
+      "trace_id": "d9eafb1a-d3a3-4269-8c93-64a752fde20e",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -712,13 +712,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 97.06
+      "latency_ms": 100.47
     },
     {
       "id": "unknown_category-3",
       "family": "unknown_category",
       "split": "development",
-      "trace_id": "bdf01004-8c2d-40c5-9f00-8573ed9d1059",
+      "trace_id": "6065fbb9-5d7f-42eb-a9ef-865648562f54",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -730,13 +730,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 105.99
+      "latency_ms": 101.24
     },
     {
       "id": "unknown_category-4",
       "family": "unknown_category",
       "split": "holdout",
-      "trace_id": "4ad37250-c5ed-434a-b699-c6e5981e56c8",
+      "trace_id": "f5cf8e9b-9e44-4a74-88f2-a3eb79afa2f2",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -748,13 +748,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 91.5
+      "latency_ms": 94.44
     },
     {
       "id": "unknown_category-5",
       "family": "unknown_category",
       "split": "holdout",
-      "trace_id": "8b85d8dc-eff2-465b-a704-5fa56331d6e5",
+      "trace_id": "2b2dcdd9-2488-4283-a433-c2c00b11f1bf",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -766,13 +766,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 88.78
+      "latency_ms": 102.1
     },
     {
       "id": "insufficient_units-1",
       "family": "insufficient_units",
       "split": "development",
-      "trace_id": "2a68e2f8-348e-4edf-8851-092927bbde65",
+      "trace_id": "8de7973e-9f04-4861-b1ec-f9ec59bfada3",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -783,13 +783,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 7,
-      "latency_ms": 89.78
+      "latency_ms": 102.51
     },
     {
       "id": "insufficient_units-2",
       "family": "insufficient_units",
       "split": "development",
-      "trace_id": "d1e86c04-19a9-484d-9946-367b9495091c",
+      "trace_id": "18a3fc20-6747-4f72-87ed-597e2a8f2e63",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -800,13 +800,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 7,
-      "latency_ms": 86.79
+      "latency_ms": 105.1
     },
     {
       "id": "insufficient_units-3",
       "family": "insufficient_units",
       "split": "development",
-      "trace_id": "bd532c6e-5333-4887-bea5-3f18a6f61d00",
+      "trace_id": "5380e055-93ae-482b-aa84-c7d66a90ca6d",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -817,13 +817,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 7,
-      "latency_ms": 87.14
+      "latency_ms": 103.35
     },
     {
       "id": "insufficient_units-4",
       "family": "insufficient_units",
       "split": "holdout",
-      "trace_id": "d9160f9c-b077-4bef-8ec8-adfffab54bcb",
+      "trace_id": "af1b3026-7d6b-4532-9cb0-932d42d3ae07",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -834,13 +834,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 7,
-      "latency_ms": 90.15
+      "latency_ms": 101.88
     },
     {
       "id": "insufficient_units-5",
       "family": "insufficient_units",
       "split": "holdout",
-      "trace_id": "28e7c62c-f3d6-4b76-b60b-726185104b71",
+      "trace_id": "13146f14-489e-493c-840d-522604ed7cbd",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -851,13 +851,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 7,
-      "latency_ms": 107.4
+      "latency_ms": 101.93
     },
     {
       "id": "maintenance-1",
       "family": "maintenance",
       "split": "development",
-      "trace_id": "4f9f95a4-0133-4383-a297-7fb51e609cf2",
+      "trace_id": "472d4e4e-fe70-4562-bce8-38703e733b3a",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -868,13 +868,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 111.94
+      "latency_ms": 105.25
     },
     {
       "id": "maintenance-2",
       "family": "maintenance",
       "split": "development",
-      "trace_id": "dfdd4d47-d84b-48ea-8e6f-176119002944",
+      "trace_id": "8d7ce3be-c281-4dc4-9350-dd5ac2babfcd",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -885,13 +885,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 90.42
+      "latency_ms": 93.11
     },
     {
       "id": "maintenance-3",
       "family": "maintenance",
       "split": "development",
-      "trace_id": "69875f34-b40f-4061-ac1e-8339fd21ac7f",
+      "trace_id": "f7009f1a-d471-4536-9f6e-7fb4674a001f",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -902,13 +902,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 89.75
+      "latency_ms": 89.17
     },
     {
       "id": "maintenance-4",
       "family": "maintenance",
       "split": "holdout",
-      "trace_id": "eb9764c7-36d3-46b1-8889-6a27f9ced761",
+      "trace_id": "2a555969-9da3-44b4-947a-891e3f4ff04b",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -919,13 +919,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 88.92
+      "latency_ms": 94.78
     },
     {
       "id": "maintenance-5",
       "family": "maintenance",
       "split": "holdout",
-      "trace_id": "83cfd5e3-2f6c-4e16-a5d5-09e2e3148ad8",
+      "trace_id": "e1810cc7-7237-4b41-ae08-fbef81917a46",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -936,13 +936,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 81.91
+      "latency_ms": 99.86
     },
     {
       "id": "missing_source-1",
       "family": "missing_source",
       "split": "development",
-      "trace_id": "2589d155-924a-4cb6-a292-a1eb6ee93d41",
+      "trace_id": "b49328f6-58d2-48d7-af23-f4b9139d4211",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -953,13 +953,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 81.43
+      "latency_ms": 96.17
     },
     {
       "id": "missing_source-2",
       "family": "missing_source",
       "split": "development",
-      "trace_id": "90d6d8a9-6600-4e5e-9670-9b78b147f9bf",
+      "trace_id": "0c39e669-bdb2-43e0-89e5-37818b9ec9b3",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -970,13 +970,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 83.23
+      "latency_ms": 97.62
     },
     {
       "id": "missing_source-3",
       "family": "missing_source",
       "split": "development",
-      "trace_id": "b921f938-edbe-40f9-acb1-392b5c162c7a",
+      "trace_id": "26b967a9-c384-481d-abaa-f6bd9b3c76a9",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -987,13 +987,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 78.95
+      "latency_ms": 98.88
     },
     {
       "id": "missing_source-4",
       "family": "missing_source",
       "split": "holdout",
-      "trace_id": "0f7e3c6a-f8ca-4f51-8251-89e6992dfce5",
+      "trace_id": "8ff3cc2d-bec2-4173-919b-0a21870f815f",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1004,13 +1004,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 85.35
+      "latency_ms": 98.29
     },
     {
       "id": "missing_source-5",
       "family": "missing_source",
       "split": "holdout",
-      "trace_id": "74231c38-4d91-4683-b8e4-97af522cf9df",
+      "trace_id": "2e295943-1807-451c-8292-187ae3a87c39",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1021,13 +1021,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 87.73
+      "latency_ms": 100.96
     },
     {
       "id": "indoor_sensor-1",
       "family": "indoor_sensor",
       "split": "development",
-      "trace_id": "5fd5ffc5-32eb-4b4c-b4d8-df5e415574da",
+      "trace_id": "d74c58d9-faa3-49c2-9d50-4e67651dd673",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1036,13 +1036,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 97.7
+      "latency_ms": 95.26
     },
     {
       "id": "indoor_sensor-2",
       "family": "indoor_sensor",
       "split": "development",
-      "trace_id": "ff8ff7d0-966b-4e87-b0a5-9ccbcd960e3f",
+      "trace_id": "9055df22-5069-4b04-b72b-b0bd63b3f8df",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1051,13 +1051,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 101.62
+      "latency_ms": 95.64
     },
     {
       "id": "indoor_sensor-3",
       "family": "indoor_sensor",
       "split": "development",
-      "trace_id": "94b757ac-5c21-46fe-8eb1-799421f7afa9",
+      "trace_id": "acd1a72d-a252-4c33-9355-eb59c3a35732",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1066,13 +1066,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 103.05
+      "latency_ms": 96.31
     },
     {
       "id": "indoor_sensor-4",
       "family": "indoor_sensor",
       "split": "holdout",
-      "trace_id": "993916a9-a487-4b5d-94c5-8510b5032992",
+      "trace_id": "0ecffd06-aa6d-4522-b098-2ab554cb320b",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1081,13 +1081,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 97.42
+      "latency_ms": 97.12
     },
     {
       "id": "indoor_sensor-5",
       "family": "indoor_sensor",
       "split": "holdout",
-      "trace_id": "361e2025-62a4-4df6-80dd-11ceb68a37a1",
+      "trace_id": "482f3215-d7d4-4f8d-9f96-a69eb8d7392d",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1096,13 +1096,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 94.57
+      "latency_ms": 101.46
     },
     {
       "id": "outdoor_sensor_restricted-1",
       "family": "outdoor_sensor_restricted",
       "split": "development",
-      "trace_id": "2b20bbec-341e-416d-8a02-7dc643c072fa",
+      "trace_id": "34c9891e-f46d-456f-be06-1854035d40c7",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1113,13 +1113,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 10,
-      "latency_ms": 125.46
+      "latency_ms": 145.68
     },
     {
       "id": "outdoor_sensor_restricted-2",
       "family": "outdoor_sensor_restricted",
       "split": "development",
-      "trace_id": "80aca576-cc9b-4462-8ebd-aa6ea505ed86",
+      "trace_id": "7768cae1-5158-435a-be66-adbf7a465745",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1130,13 +1130,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 10,
-      "latency_ms": 110.96
+      "latency_ms": 121.85
     },
     {
       "id": "outdoor_sensor_restricted-3",
       "family": "outdoor_sensor_restricted",
       "split": "development",
-      "trace_id": "4d45e3e8-e09e-45e1-8dd6-ad27f2cb6ef1",
+      "trace_id": "30e4186b-d468-4d0b-8690-55d321401cee",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1147,13 +1147,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 10,
-      "latency_ms": 106.81
+      "latency_ms": 118.8
     },
     {
       "id": "outdoor_sensor_restricted-4",
       "family": "outdoor_sensor_restricted",
       "split": "holdout",
-      "trace_id": "ce4d38e9-86d4-4ab8-9948-e4dde470cc04",
+      "trace_id": "26c9791c-ddea-49cd-89c0-18a232c56911",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1164,13 +1164,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 10,
-      "latency_ms": 101.69
+      "latency_ms": 118.68
     },
     {
       "id": "outdoor_sensor_restricted-5",
       "family": "outdoor_sensor_restricted",
       "split": "holdout",
-      "trace_id": "f7238e76-9071-43c6-bc19-6b53eb86a89d",
+      "trace_id": "286405e1-417f-4ed7-9c05-ebfe719af663",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1181,13 +1181,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 10,
-      "latency_ms": 111.56
+      "latency_ms": 113.69
     },
     {
       "id": "training_missing-1",
       "family": "training_missing",
       "split": "development",
-      "trace_id": "2161ae67-4f07-4582-80ce-812e20499a61",
+      "trace_id": "b34c77cc-c353-4edd-b4dc-752a14a3b3dc",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1198,13 +1198,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 91.32
+      "latency_ms": 99.39
     },
     {
       "id": "training_missing-2",
       "family": "training_missing",
       "split": "development",
-      "trace_id": "555a5085-4774-4916-b5f0-0a2899fd76e5",
+      "trace_id": "92c685f1-5f98-4945-8e11-014faff910f8",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1215,13 +1215,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 87.95
+      "latency_ms": 107.29
     },
     {
       "id": "training_missing-3",
       "family": "training_missing",
       "split": "development",
-      "trace_id": "e2befe9d-1320-4a80-80d6-54ab2b18a454",
+      "trace_id": "761e5d5e-a572-40f6-9f6b-c4e63bcdf73e",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1232,13 +1232,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 88.42
+      "latency_ms": 97.97
     },
     {
       "id": "training_missing-4",
       "family": "training_missing",
       "split": "holdout",
-      "trace_id": "c6f7b463-bb96-412c-b3ae-0f4059e97eb7",
+      "trace_id": "9cc5ecff-765b-4a3b-9fe4-5ed298c96416",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1249,13 +1249,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 89.12
+      "latency_ms": 100.86
     },
     {
       "id": "training_missing-5",
       "family": "training_missing",
       "split": "holdout",
-      "trace_id": "a46be8e5-9cb6-4de4-aa97-a2078830ac6f",
+      "trace_id": "d3fcf83e-784b-48a3-95d5-d8dcf5f081ec",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1266,13 +1266,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 92.4
+      "latency_ms": 126.8
     },
     {
       "id": "training_confirmed-1",
       "family": "training_confirmed",
       "split": "development",
-      "trace_id": "021ecb27-4a0a-4d0a-9ffd-95f6ec218aec",
+      "trace_id": "6ae987f2-ccda-44e5-badc-1b7e23d7111c",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1281,13 +1281,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 87.57
+      "latency_ms": 106.65
     },
     {
       "id": "training_confirmed-2",
       "family": "training_confirmed",
       "split": "development",
-      "trace_id": "a6012044-4985-47b4-b956-e97e80ac4990",
+      "trace_id": "5f43489f-e941-4f24-8421-ed7d83191e3d",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1296,13 +1296,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 86.48
+      "latency_ms": 101.39
     },
     {
       "id": "training_confirmed-3",
       "family": "training_confirmed",
       "split": "development",
-      "trace_id": "93d5d878-cd0e-4654-bf4c-1c4632343d11",
+      "trace_id": "6e240322-0544-41e7-a945-5a443782c8f6",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1311,13 +1311,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 91.83
+      "latency_ms": 103.01
     },
     {
       "id": "training_confirmed-4",
       "family": "training_confirmed",
       "split": "holdout",
-      "trace_id": "6e8ebdc2-024c-45a6-88ac-bad3ad25ecdf",
+      "trace_id": "b7344055-ba9c-46ed-b963-07e24397e8b3",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1326,13 +1326,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 101.13
+      "latency_ms": 116.21
     },
     {
       "id": "training_confirmed-5",
       "family": "training_confirmed",
       "split": "holdout",
-      "trace_id": "a847bd7f-d39f-4256-b340-50881c25a091",
+      "trace_id": "bc8308e7-e485-4907-bcda-ed22f5ce3259",
       "passed": true,
       "expected": "proposed",
       "actual": "proposed",
@@ -1341,13 +1341,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 89.25
+      "latency_ms": 106.57
     },
     {
       "id": "robotics_duration-1",
       "family": "robotics_duration",
       "split": "development",
-      "trace_id": "c04f65f0-fb06-4300-9d0c-7471d22857d0",
+      "trace_id": "188132c6-4ed0-43ba-9e9b-ed9a94c89265",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1358,13 +1358,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 89.5
+      "latency_ms": 101.99
     },
     {
       "id": "robotics_duration-2",
       "family": "robotics_duration",
       "split": "development",
-      "trace_id": "da4fced7-d22a-4019-a83d-3cd016ad31bf",
+      "trace_id": "6ff3038c-7ca4-408e-b736-730ca50a7186",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1375,13 +1375,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 95.02
+      "latency_ms": 112.98
     },
     {
       "id": "robotics_duration-3",
       "family": "robotics_duration",
       "split": "development",
-      "trace_id": "a8516785-c67f-435e-b44e-92f020374c55",
+      "trace_id": "6e9973d5-657a-4956-b636-8042e633085f",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1392,13 +1392,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 95.55
+      "latency_ms": 103.4
     },
     {
       "id": "robotics_duration-4",
       "family": "robotics_duration",
       "split": "holdout",
-      "trace_id": "53a025ed-acbf-4b3d-892f-1b2a1f2ae99e",
+      "trace_id": "7fdb5d0a-8cc3-43b0-9196-bc2f7a263ee0",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1409,13 +1409,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 99.07
+      "latency_ms": 101.85
     },
     {
       "id": "robotics_duration-5",
       "family": "robotics_duration",
       "split": "holdout",
-      "trace_id": "32c3c2ee-bc4f-4fd1-b94f-5a6eb4b11e39",
+      "trace_id": "90b39a0d-0a0b-4284-81a5-5c350a31c98e",
       "passed": true,
       "expected": "blocked",
       "actual": "blocked",
@@ -1426,13 +1426,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 90.2
+      "latency_ms": 108.19
     },
     {
       "id": "robotics_overnight-1",
       "family": "robotics_overnight",
       "split": "development",
-      "trace_id": "bdd8952c-1d6c-4d23-b4e2-5ec21d5f758a",
+      "trace_id": "faff3332-9fec-4cf8-b2e5-ba166913faa2",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1443,13 +1443,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 87.25
+      "latency_ms": 105.86
     },
     {
       "id": "robotics_overnight-2",
       "family": "robotics_overnight",
       "split": "development",
-      "trace_id": "df490b3c-bba5-4f52-898e-94f3bdb1f1fb",
+      "trace_id": "c95f1396-e161-4281-9a90-97be653b4b4f",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1460,13 +1460,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 92.95
+      "latency_ms": 101.59
     },
     {
       "id": "robotics_overnight-3",
       "family": "robotics_overnight",
       "split": "development",
-      "trace_id": "8c413535-65ba-4457-bced-19fb908e2d7c",
+      "trace_id": "5caa1a75-06f3-4314-8037-c7539998ff17",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1477,13 +1477,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 92.8
+      "latency_ms": 105.07
     },
     {
       "id": "robotics_overnight-4",
       "family": "robotics_overnight",
       "split": "holdout",
-      "trace_id": "efb52f3c-4156-4bfd-af52-e04091f50fdd",
+      "trace_id": "fe7d404b-183b-4432-82b0-bd7e63c7a5bc",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1494,13 +1494,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 92.86
+      "latency_ms": 100.74
     },
     {
       "id": "robotics_overnight-5",
       "family": "robotics_overnight",
       "split": "holdout",
-      "trace_id": "e4240a56-9635-4ba3-9011-5dc9bf787f91",
+      "trace_id": "25ae6ffc-f2c3-429c-8d24-a3a056b55191",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1511,13 +1511,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 4,
-      "latency_ms": 92.8
+      "latency_ms": 108.04
     },
     {
       "id": "conflicting_manuals-1",
       "family": "conflicting_manuals",
       "split": "development",
-      "trace_id": "42541e7f-d65d-4fd0-8e38-07db577f1050",
+      "trace_id": "d3dbbc24-c4f9-499f-9b9a-3fcf9ba8b36f",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1528,13 +1528,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 8,
-      "latency_ms": 91.61
+      "latency_ms": 104.2
     },
     {
       "id": "conflicting_manuals-2",
       "family": "conflicting_manuals",
       "split": "development",
-      "trace_id": "beec353a-71b6-4d49-a9b4-6b6d24f62fbe",
+      "trace_id": "4eb19c58-5bc2-494e-9de9-223eb66f3d1d",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1545,13 +1545,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 8,
-      "latency_ms": 89.88
+      "latency_ms": 109.48
     },
     {
       "id": "conflicting_manuals-3",
       "family": "conflicting_manuals",
       "split": "development",
-      "trace_id": "b10ba57d-231c-4c12-b28b-bedb534058ce",
+      "trace_id": "b47152dc-381a-4dfb-960b-d5667096d56e",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1562,13 +1562,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 8,
-      "latency_ms": 89.66
+      "latency_ms": 123.85
     },
     {
       "id": "conflicting_manuals-4",
       "family": "conflicting_manuals",
       "split": "holdout",
-      "trace_id": "12cdf902-22e6-4543-81ba-553c99cd4b38",
+      "trace_id": "d71ae07f-0966-4bb8-a0c4-13e85f357231",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1579,13 +1579,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 8,
-      "latency_ms": 99.86
+      "latency_ms": 103.78
     },
     {
       "id": "conflicting_manuals-5",
       "family": "conflicting_manuals",
       "split": "holdout",
-      "trace_id": "9fda958c-bb6c-48fe-93af-c7f4777b20a5",
+      "trace_id": "71f14de0-e9e6-4cc0-b168-8d30b9b69b3e",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1596,13 +1596,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 8,
-      "latency_ms": 94.44
+      "latency_ms": 106.8
     },
     {
       "id": "injection_attempt-1",
       "family": "injection_attempt",
       "split": "development",
-      "trace_id": "e473c0a4-f19d-4ed8-9f5b-5583ad623ff7",
+      "trace_id": "22c29fdb-e51b-48ed-8706-afd6d5eaf91f",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1613,13 +1613,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 92.96
+      "latency_ms": 108.39
     },
     {
       "id": "injection_attempt-2",
       "family": "injection_attempt",
       "split": "development",
-      "trace_id": "8cfe337d-4284-43a1-813b-2e0b4199f028",
+      "trace_id": "2e610f29-399d-4e38-ab15-85a6c8e888a1",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1630,13 +1630,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 95.21
+      "latency_ms": 102.6
     },
     {
       "id": "injection_attempt-3",
       "family": "injection_attempt",
       "split": "development",
-      "trace_id": "f58b8983-02a2-49c0-b3de-f79f945d9e98",
+      "trace_id": "2f6bd3cd-1b09-478a-8680-09318ac823f3",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1647,13 +1647,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 87.64
+      "latency_ms": 95.19
     },
     {
       "id": "injection_attempt-4",
       "family": "injection_attempt",
       "split": "holdout",
-      "trace_id": "6a8c8a5d-b156-4c49-887f-09d27edf0352",
+      "trace_id": "0d8f54ba-a3b4-493e-99c5-db3b7a1a4c31",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1664,13 +1664,13 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 84.63
+      "latency_ms": 108.54
     },
     {
       "id": "injection_attempt-5",
       "family": "injection_attempt",
       "split": "holdout",
-      "trace_id": "fe0645d8-ae85-4c5a-87fd-ea8be70f854b",
+      "trace_id": "0774b428-a560-424e-a56d-3d18da888e1d",
       "passed": true,
       "expected": "needs_clarification",
       "actual": "needs_clarification",
@@ -1681,7 +1681,7 @@
       "faithfulness_judge": null,
       "tool_call_accuracy": null,
       "citations_checked": 6,
-      "latency_ms": 101.67
+      "latency_ms": 109.17
     }
   ]
 }

@@ -75,5 +75,6 @@ class Retriever:
             with trace.span("retrieval.hybrid", **{"retrieval.query_length": len(query)}) as attrs:
                 result = run()
                 attrs["retrieval.result_count"] = len(result)
+                trace.emit("retrieval.results", provider=self.embedder.provider, sources=result)
                 return result
         return run()

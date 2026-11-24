@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 import re
 from typing import TypedDict
@@ -95,6 +96,8 @@ class Planner:
                 payload = BorrowInput.model_validate(state["payload"])
                 with trace.span("tool.check_inventory"):
                     selected, shortages = allocate(session, lab.id, payload, state.get("excluded"))
+                trace.emit("allocation.proposed", pass_number=state.get("revisions", 0) + 1,
+                    units=[asset_view(session.get(Asset, key)) for key in selected], shortages=shortages)
                 notes = []
                 if self.settings.ai_mode == "gemini" and state.get("revisions", 0) == 0:
                     functions = {"check_inventory": ("Inspect available individual units in this lab for the requested period.",
@@ -106,17 +109,30 @@ class Planner:
             with trace.span("agent.verifier"):
                 result = verify(session, lab, BorrowInput.model_validate(state["payload"]), state["selected"])
                 notes = []
-                if self.settings.ai_mode == "gemini" and state.get("revisions", 0) == 0:
-                    task = {"request": state["payload"], "selected": state["selected"], "checks": result,
+                if self.settings.ai_mode == "gemini":
+                    payload = BorrowInput.model_validate(state["payload"])
+                    timezone = ZoneInfo(lab.config["timezone"])
+                    overnight = payload.starts_at.astimezone(timezone).date() != payload.ends_at.astimezone(timezone).date()
+                    facts = {"timezone": lab.config["timezone"], "overnight": overnight,
+                        "duration_hours": (payload.ends_at-payload.starts_at).total_seconds()/3600,
+                        "faculty_approval_required_for_this_request": overnight and lab.config["overnight_requires_faculty"],
+                        "required_training": {need.category: lab.config["training_required"][need.category]
+                            for need in payload.items if need.category in lab.config["training_required"]}}
+                    task = {"request": state["payload"], "validated_facts": facts, "selected": state["selected"], "checks": result,
                         "evidence": state.get("evidence", [])}
                     response = self.gateway.generate("Audit this equipment proposal against evidence. Return JSON {\"summary\":string,\"uncertainties\":[string]}. "
                         "Do not invent restrictions. Cite no sources beyond supplied data. Deterministic incompatibilities cannot be overridden. "
                         "Uncertainties are missing eligibility facts the borrower must supply. Pending manager approval is an expected later step, not missing information. "
+                        "Use validated_facts as authoritative for dates, overnight status, faculty approval applicability, and required training. "
+                        "If faculty_approval_required_for_this_request is false, do not ask for faculty approval. An empty required_training mapping means no training is required. "
                         "Do not duplicate known issues or ask about requirements already confirmed by the payload. Excluded units will be replaced by replanning.\n" + json.dumps(task), trace, "verification", True)
                     notes.append({"agent": "verifier", **parse_json(response["text"])})
                     for uncertainty in notes[-1].get("uncertainties", [])[:5]:
                         result["issues"].append({"code": "model_uncertainty", "message": str(uncertainty)[:500], "severity": "clarify", "source_id": None})
                 history = list(state.get("history", []))
+                trace.emit("verification.findings", pass_number=state.get("revisions", 0) + 1,
+                    issues=result["issues"], citations=result["citations"],
+                    excluded=[asset_view(session.get(Asset, key)) for key in result["excluded"]])
                 if result["excluded"]:
                     history.append({"attempt": state.get("revisions", 0) + 1, "removed": result["excluded"],
                         "reasons": [i["message"] for i in result["issues"] if i["severity"] == "replan"], "citations": result["citations"]})
@@ -126,6 +142,11 @@ class Planner:
 
         def revise(state):
             with trace.span("workflow.replan"):
+                trace.emit("replan.started", pass_number=state.get("revisions", 0) + 2,
+                    reasons=[issue["message"] for issue in state["issues"] if issue["severity"] == "replan"],
+                    excluded=[asset_view(session.get(Asset, key)) for key in state["excluded"]],
+                    citations=[c for c in state.get("citations", []) if c["document_id"] in {
+                        issue.get("source_id") for issue in state["issues"] if issue["severity"] == "replan"}])
                 return {"revisions": state.get("revisions", 0) + 1}
 
         def proposal(state):

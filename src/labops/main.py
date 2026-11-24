@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from .agents import Planner, checkpointer
+from .activity import ActivityStreams
 from .auth import authenticate, password_hash, require_lab, token_for, verify_password
 from .config import ROOT, Settings
 from .database import Asset, AuditEvent, BorrowRequest, Database, Document, Lab, Membership, SpanRecord, User
@@ -37,6 +38,7 @@ def create_app(settings=None):
             saver = stack.enter_context(checkpointer(settings))
             planner = Planner(settings, retriever, saver)
             app.state.service = BorrowingService(db, settings, planner, tracer)
+            app.state.activity_streams = stack.enter_context(ActivityStreams())
             yield
         provider.shutdown()
         db.engine.dispose()
@@ -160,6 +162,27 @@ def create_app(settings=None):
     @app.put("/api/labs/{lab_id}/requests/{request_id}")
     def revise(lab_id, request_id, payload: BorrowInput, request: Request, user=Depends(current_user)):
         return request.app.state.service.analyze(user, lab_id, request_id, payload)
+
+    @app.post("/api/labs/{lab_id}/requests/stream")
+    def stream_create(lab_id, payload: BorrowInput, request: Request, idempotency_key: str = Header(default=""), user=Depends(current_user)):
+        if not 1 <= len(idempotency_key) <= 100:
+            raise HTTPException(422, "Provide an Idempotency-Key of 1 to 100 characters")
+        with db.session() as session:
+            require_lab(session, user, lab_id)
+        return request.app.state.activity_streams.response(lambda sink:
+            request.app.state.service.create(user, lab_id, payload, idempotency_key, event_sink=sink))
+
+    @app.put("/api/labs/{lab_id}/requests/{request_id}/stream")
+    def stream_revise(lab_id, request_id, payload: BorrowInput, request: Request, user=Depends(current_user)):
+        with db.session() as session:
+            require_lab(session, user, lab_id)
+            record = session.get(BorrowRequest, request_id)
+            if not record or record.lab_id != lab_id or record.user_id != user.id:
+                raise HTTPException(404, "Request not found")
+            if record.status in {"approved", "collected", "returned", "rejected"}:
+                raise HTTPException(409, "This request cannot be revised")
+        return request.app.state.activity_streams.response(lambda sink:
+            request.app.state.service.analyze(user, lab_id, request_id, payload, event_sink=sink))
 
     @app.post("/api/labs/{lab_id}/requests/{request_id}/decision")
     def decide(lab_id, request_id, payload: DecisionInput, request: Request, user=Depends(current_user)):
