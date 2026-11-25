@@ -1,5 +1,6 @@
 import json
 import os
+import math
 from time import perf_counter
 
 
@@ -23,6 +24,41 @@ def parse_json(content):
     if cleaned.startswith("```"):
         cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0]
     return json.loads(cleaned)
+
+
+def rate_limit_cooldown(exc):
+    """Only honor a bounded provider cooldown, never a daily/zero quota."""
+    if getattr(exc, "code", None) != 429:
+        return None
+    details = getattr(exc, "details", {})
+    if not isinstance(details, dict):
+        return None
+    details = details.get("error", details)
+    if not isinstance(details, dict):
+        return None
+    details = details.get("details", [])
+    if not isinstance(details, list):
+        return None
+    for detail in details:
+        if not isinstance(detail, dict):
+            continue
+        for violation in detail.get("violations", []):
+            if not isinstance(violation, dict):
+                continue
+            quota = str(violation.get("quotaId", "")) + str(violation.get("quotaMetric", ""))
+            if "day" in quota.lower() or str(violation.get("quotaValue", "")) == "0":
+                return None
+    for detail in details:
+        if not isinstance(detail, dict):
+            continue
+        if str(detail.get("@type", "")).endswith("google.rpc.RetryInfo"):
+            try:
+                seconds = float(str(detail["retryDelay"]).removesuffix("s"))
+                if 0 <= seconds < 60:
+                    return min(60, math.ceil(seconds) + 1)
+            except (KeyError, ValueError, TypeError):
+                pass
+    return None
 
 
 def output_schema(stage):
@@ -56,13 +92,15 @@ class ModelGateway:
             try:
                 return self._generate_once(prompt, trace, stage, complex_task, tools, force_tools)
             except Exception as exc:
+                cooldown = rate_limit_cooldown(exc)
                 transient = isinstance(exc, httpx.TransportError) or getattr(exc, "code", None) in {500, 502, 503, 504}
-                if not transient or attempt == 1:
+                if (not transient and cooldown is None) or attempt == 1:
                     raise
                 trace.emit("provider.retry", stage=stage, attempt=2, max_attempts=2,
-                    reason="timeout" if isinstance(exc, httpx.TimeoutException) else "temporary_unavailability",
-                    message="Gemini did not finish this call. Retrying once; completed tools will not be replayed.")
-                sleep(1)
+                    reason="rate_limit" if cooldown else "timeout" if isinstance(exc, httpx.TimeoutException) else "temporary_unavailability",
+                    message=(f"Gemini rate limit: waiting {cooldown} seconds before one retry." if cooldown else
+                        "Gemini did not finish this call. Retrying once; completed tools will not be replayed."))
+                sleep(cooldown or 1)
 
     def _generate_once(self, prompt, trace, stage, complex_task=False, tools=None, force_tools=False):
         from google.genai import types

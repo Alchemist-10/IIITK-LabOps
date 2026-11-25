@@ -111,6 +111,9 @@ def test_replanned_units_are_audited_again_and_unresolved_questions_are_not_lost
     assert any(issue['code']=='model_uncertainty' for issue in result['plan']['issues'])
     assert '"overnight": false' in audits[-1]
     assert '"faculty_approval_required_for_this_request": false' in audits[-1]
+    assert '"unit_id": "MIC-02"' in audits[-1]
+    assert '"model": "Field D1"' in audits[-1]
+    assert 'does not require phantom power' in audits[-1]
 
 
 def test_activity_is_bounded_and_broken_display_sink_does_not_break_checks():

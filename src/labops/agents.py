@@ -6,10 +6,11 @@ import re
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt, Command
+from sqlalchemy import select
 from .models import ModelGateway, parse_json
 from .schemas import BorrowInput, ItemNeed
 from .verification import allocate, asset_view, available_assets, verify
-from .database import Asset
+from .database import Asset, Document, Chunk
 
 
 class PlanState(TypedDict, total=False):
@@ -118,8 +119,18 @@ class Planner:
                         "faculty_approval_required_for_this_request": overnight and lab.config["overnight_requires_faculty"],
                         "required_training": {need.category: lab.config["training_required"][need.category]
                             for need in payload.items if need.category in lab.config["training_required"]}}
-                    task = {"request": state["payload"], "validated_facts": facts, "selected": state["selected"], "checks": result,
-                        "evidence": state.get("evidence", [])}
+                    units = [asset_view(session.get(Asset, key)) for key in state["selected"]]
+                    # Search ranking must not hide the selected model's manual
+                    # during an audit, especially after equipment is replaced.
+                    manual_evidence = []
+                    for doc in session.scalars(select(Document).where(Document.lab_id == lab.id, Document.active.is_(True))):
+                        if any(re.search(r"Equipment model:\s*" + re.escape(unit["model"]) + r"\s*(?:\n|$)", doc.content, re.I)
+                               or any(rule.get("model") == unit["model"] for rule in doc.rules) for unit in units):
+                            for chunk in session.scalars(select(Chunk).where(Chunk.document_id == doc.id, Chunk.lab_id == lab.id)):
+                                manual_evidence.append({"document_id": doc.id, "source": doc.name, "version": doc.version,
+                                    "page": chunk.page, "quote": chunk.content})
+                    task = {"request": state["payload"], "validated_facts": facts, "selected": units, "checks": result,
+                        "evidence": state.get("evidence", []) + manual_evidence}
                     response = self.gateway.generate("Audit this equipment proposal against evidence. Return JSON {\"summary\":string,\"uncertainties\":[string]}. "
                         "Do not invent restrictions. Cite no sources beyond supplied data. Deterministic incompatibilities cannot be overridden. "
                         "Uncertainties are missing eligibility facts the borrower must supply. Pending manager approval is an expected later step, not missing information. "

@@ -2,8 +2,35 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from labops.config import Settings
 from labops.models import ModelGateway
+from labops.models import rate_limit_cooldown
 from labops.onboarding import extract_rules, merge_grounded_rules
 from labops.telemetry import InvestigationTrace, setup_telemetry
+
+
+def test_only_short_provider_rate_limits_are_retried(tmp_path):
+    import pytest
+    class Limited(Exception):
+        code = 429
+        details = {"error": {"details": [
+            {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": "RequestsPerMinute", "quotaValue": "5"}]},
+            {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "20.4s"}]}}
+    error = Limited()
+    assert rate_limit_cooldown(error) == 22
+    tracer, provider = setup_telemetry()
+    trace = InvestigationTrace(tracer, "music", "gemini")
+    gateway = ModelGateway(Settings(var_dir=tmp_path))
+    with patch.object(gateway, "_generate_once", side_effect=[error, {"text": "ok"}]), patch("time.sleep") as sleep:
+        assert gateway.generate("request", trace, "intent")["text"] == "ok"
+        sleep.assert_called_once_with(22)
+    error.details["error"]["details"][0]["violations"][0]["quotaId"] = "RequestsPerDay"
+    assert rate_limit_cooldown(error) is None
+    with patch.object(gateway, "_generate_once", side_effect=error) as call, patch("time.sleep"):
+        with pytest.raises(Limited):
+            gateway.generate("request", trace, "intent")
+        assert call.call_count == 1
+    error.details["error"]["details"][0]["violations"][0].update(quotaId="RequestsPerMinute", quotaValue="0")
+    assert rate_limit_cooldown(error) is None
+    provider.shutdown()
 
 
 def test_transport_timeout_discards_partial_stream_and_retries_visibly(tmp_path):
