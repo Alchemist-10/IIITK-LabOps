@@ -78,18 +78,19 @@ class BorrowingService:
             raise
         except Exception as exc:
             code = getattr(exc, "code", None)
+            provider = "Groq" if self.settings.ai_mode == "groq" else "Gemini"
             message = "Analysis failed (" + type(exc).__name__ + "). Check provider configuration or retry."
             import httpx
             if isinstance(exc, httpx.TimeoutException):
-                message = "Gemini did not respond within the time limit after a retry. Your request is saved; try checking it again shortly."
+                message = f"{provider} did not respond within the time limit after a retry. Your request is saved; try checking it again shortly."
             elif isinstance(exc, httpx.TransportError):
-                message = "The server could not maintain its connection to Gemini. Your request is saved; check network access and try again."
+                message = f"The server could not maintain its connection to {provider}. Your request is saved; check network access and try again."
             if code == 429:
-                message = "Gemini quota reached. Check AI Studio usage or wait for the quota to reset."
+                message = ("Groq quota reached. Check Groq Console limits or wait for quota recovery." if self.settings.ai_mode == "groq" else "Gemini quota reached. Check AI Studio usage or wait for the quota to reset.")
             elif code in {500, 502, 503, 504}:
-                message = "Gemini is temporarily unavailable. Please retry this request."
+                message = f"{provider} is temporarily unavailable. Please retry this request."
             elif code in {401, 403}:
-                message = "Gemini access was denied. Check the server's API key and model permissions."
+                message = f"{provider} access was denied. Check the server's API key and model permissions."
             trace.emit("run.failed", request_id=request_id, message=message + " No booking was made.")
             with self.db.session(serialized=True) as session:
                 request = session.get(BorrowRequest, request_id)

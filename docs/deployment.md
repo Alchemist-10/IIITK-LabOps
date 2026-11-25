@@ -26,6 +26,10 @@ For the isolated PostgreSQL integration test, supply LABOPS_POSTGRES_TEST_URL po
 
 Schema v1 is initialized idempotently from SQLAlchemy metadata and explicit constraints. This first release has no upgrade migration history; preserve backups and add versioned migrations before evolving a live schema.
 
+## Live Groq without Gemini
+
+See [Groq and local RAG](groq.md) for CPU embeddings, model setup, and safe index migration. Install the `local` extra in any runtime/container using this mode.
+
 ## Live Gemini
 
 Set LABOPS_AI_MODE=gemini. Choose either:
@@ -52,7 +56,7 @@ Gemini mode uses actual bounded tool-calling loops for policy research and inven
 
 Switching embedding modes requires reindexing: start with a new database or replace/reupload sources in the chosen mode. Retrieval refuses to mix incompatible vector providers.
 
-Model errors fail the analysis visibly; live calls never silently fall back to an offline result. Each specialist has at most two research turns with four calls per turn, followed by a schema-constrained summary. Native tool responses retain Gemini function-call parts and thought signatures. Generation uses a bounded output limit, a 30-second provider request timeout, and at most two provider attempts. Provider quota/capacity errors are actionable and carry a trace ID; they cannot reserve equipment.
+Model errors fail the analysis visibly; live calls never silently fall back to an offline result. Each specialist has at most two research turns with four calls per turn, followed by a schema-constrained summary. Native tool responses retain Gemini function-call parts and thought signatures. Generation uses a bounded output limit, a 60-second provider request timeout, and at most two provider attempts. Provider quota/capacity errors are actionable and carry a trace ID; they cannot reserve equipment.
 
 ## Traces and cost
 

@@ -2,6 +2,7 @@ import hashlib
 import math
 import re
 from collections import Counter
+from functools import lru_cache
 from sqlalchemy import select, cast
 from .database import Chunk, Document
 
@@ -10,12 +11,20 @@ def tokens(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
+@lru_cache(maxsize=2)
+def local_encoder(model, cache):
+    from fastembed import TextEmbedding
+    return TextEmbedding(model_name=model, cache_dir=cache, threads=2)
+
+
 class Embedder:
     dimensions = 768
 
     def __init__(self, settings):
         self.settings = settings
         self.provider = "local-hash-v1" if settings.ai_mode == "offline" else settings.embedding_model
+        if settings.ai_mode == "groq":
+            self.provider = "fastembed:" + settings.local_embedding_model
 
     def embed(self, content):
         if self.settings.ai_mode == "gemini":
@@ -28,6 +37,11 @@ class Embedder:
                 vector = response.embeddings[0].values
             finally:
                 client.close()
+        elif self.settings.ai_mode == "groq":
+            encoder = local_encoder(self.settings.local_embedding_model, str(self.settings.local_embedding_cache))
+            vector = next(encoder.embed([content])).tolist()
+            if len(vector) != self.dimensions:
+                raise ValueError("Local embedding model must produce 768 dimensions")
         else:
             # Deterministic lexical hashing baseline. Not advertised as learned semantic embeddings.
             vector = [0.0] * self.dimensions

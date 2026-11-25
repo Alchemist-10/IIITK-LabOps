@@ -156,7 +156,7 @@ function renderLogin() {
       <div class="form-field"><label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="username" required placeholder="you@your-college.edu"></div>
       <div class="form-field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
       <div id="login-error"></div><button class="primary" type="submit">Open workspace <span aria-hidden="true">↗</span></button>
-      ${state.health.demo ? `<div class="demo-login"><p>TAKE A LOOK AROUND</p><button class="secondary" type="button" data-action="demo-student">Student desk <span>Aarav ↗</span></button><button class="secondary" type="button" data-action="demo-manager">Manager desk <span>Meera ↗</span></button><small>Synthetic inventory &amp; guidance · ${state.health.mode === "offline" ? "Offline baseline" : "Live Gemini"}</small></div>` : ""}
+      ${state.health.demo ? `<div class="demo-login"><p>TAKE A LOOK AROUND</p><button class="secondary" type="button" data-action="demo-student">Student desk <span>Aarav ↗</span></button><button class="secondary" type="button" data-action="demo-manager">Manager desk <span>Meera ↗</span></button><small>Synthetic inventory &amp; guidance · ${state.health.mode === "offline" ? "Offline baseline" : "Live " + (state.health.mode === "groq" ? "Groq" : "Gemini")}</small></div>` : ""}
     </form></section></main>`;
   document.querySelector("#login-form").onsubmit = async (event) => {
     event.preventDefault();
@@ -254,9 +254,13 @@ async function render() {
       )
       .join("") +
     "</select></div><div class='topbar-right'><span class='topbar-note'>SHARED EQUIPMENT / LABOPS</span><span class='mode-label " +
-    (state.health.mode === "gemini" ? "live-label" : "") +
+    (state.health.mode !== "offline" ? "live-label" : "") +
     "'>" +
-    (state.health.mode === "offline" ? "OFFLINE DEMO" : "GEMINI LIVE") +
+    (state.health.mode === "offline"
+      ? "OFFLINE DEMO"
+      : state.health.mode === "groq"
+        ? "GROQ LIVE"
+        : "GEMINI LIVE") +
     "</span><div class='avatar'>" +
     e(initials(state.user.name)) +
     "</div></div></header><div class='content' id='content'></div></main></div>";
@@ -371,7 +375,7 @@ function overview() {
     <div class="desk-grid"><section class="panel queue-panel"><div class="panel-head"><div><div class="section-index">01 / REQUESTS</div><h2>${manager() ? "At the review desk" : "Your request queue"} <span class="subtle-count">${pending} awaiting review</span></h2></div><button class="text-button" data-page="requests">All requests ↗</button></div>${requestRows(queue.slice(0, 4))}</section>
     <aside class="desk-note" aria-label="Borrowing guidance"><div class="section-index">BEFORE THE HANDOVER</div><h2>A request with<br>the details checked.</h2><p>Tell us the event, the dates, and the conditions. We’ll check the lab guidance and prepare a proposal for review.</p><div class="desk-route"><span>Request</span><span>Evidence</span><span>Review</span></div><button class="text-button" data-page="evidence">Open lab guidance ↗</button><div class="desk-note-footer">${e(state.lab.name)}<br><span>${e(state.lab.config.description)}</span></div></aside></div>
     <section class="panel register-panel"><div class="panel-head"><div><div class="section-index">02 / EQUIPMENT REGISTER</div><h2>On the shelves</h2></div><button class="text-button" data-page="inventory">Full register ↗</button></div><div class="register-head" aria-hidden="true"><span>Equipment / model</span><span>Unit ID</span><span>Condition</span><span>Next step</span></div>${equipmentRows(state.assets.slice(0, 5), false)}</section>
-    <p class="footnote">${state.health.demo ? "DEMO WORKSPACE · Synthetic inventory, policies, and manuals." : "LABOPS · Shared equipment register."} ${state.health.mode === "offline" ? "Offline baseline. No live model calls." : "Gemini planning · Manager approval required before reservation."}</p>`
+    <p class="footnote">${state.health.demo ? "DEMO WORKSPACE · Synthetic inventory, policies, and manuals." : "LABOPS · Shared equipment register."} ${state.health.mode === "offline" ? "Offline baseline. No live model calls." : (state.health.mode === "groq" ? "Groq" : "Gemini") + " planning · Manager approval required before reservation."}</p>`
   );
 }
 function requestRows(rows) {
@@ -530,7 +534,7 @@ async function insights(target) {
         false,
       ) +
       (data.mode === "offline"
-        ? "<div class='mode-notice'>Offline baseline. These are measured application timings; no Gemini calls were made. Token usage, generation throughput, and model cost are not available.</div>"
+        ? "<div class='mode-notice'>Offline baseline. These are measured application timings; no live model calls were made. Token usage, generation throughput, and model cost are not available.</div>"
         : "") +
       "<div class='insight-grid'>" +
       stat(

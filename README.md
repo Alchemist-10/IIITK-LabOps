@@ -18,9 +18,11 @@ python -m venv .venv
 
 Open http://127.0.0.1:8765. The sign-in screen offers student and manager demo identities. Development-only credentials: aarav@labops.demo or meera@labops.demo, password labops-demo.
 
+**Gemini-free live setup:** use [Groq agents with local RAG](docs/groq.md). Add your Groq key, install the `local` extra, and run the reindex script before starting the server.
+
 The default local mode needs no cloud credentials. It uses deterministic extraction/verification and lexical hash-vector plus BM25 retrieval, clearly labeled OFFLINE DEMO. Live Gemini mode and true model embeddings are configurable; see [deployment](docs/deployment.md).
 
-Live integration was exercised on November 24, 2026. The local demo uses Gemini 3.1 Flash-Lite for intent/research, Gemini 3.5 Flash-Lite for verification, and Gemini Embedding 001 for hybrid retrieval. See the [measured live validation](docs/live-validation.md) and [raw smoke report](artifacts/live-smoke.json): six synthetic acceptance cases completed across seven attempts, including one recorded provider failure and retry. This is a small smoke test, not a general accuracy or production-performance claim.
+Live integration was exercised on November 24, 2026. That historical validation used Gemini 3.1 Flash-Lite for intent/research, Gemini 3.5 Flash-Lite for verification, and Gemini Embedding 001 for hybrid retrieval. See the [measured live validation](docs/live-validation.md) and [raw smoke report](artifacts/live-smoke.json): six synthetic acceptance cases completed across seven attempts, including one recorded provider failure and retry. This is a small smoke test, not a general accuracy or production-performance claim.
 
 For reproducible dependencies, use uv with the committed lockfile:
 
@@ -53,7 +55,7 @@ uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
 
 The backend always enforces booking rules. A model cannot approve a request or override equipment state.
 
-During the check, the live activity panel shows each agent running and fills **Retrieved guidance** with exact excerpts, source versions, pages, and retrieval scores. The **Replanning** box explains equipment exclusions with citations and updates the candidate units. Gemini audits the replacement selection again. When the result opens, expand **Agent activity history** to review the saved run. See [live activity](docs/live-activity.md) for the stream contract and verified behavior.
+During the check, the live activity panel shows each agent running and fills **Retrieved guidance** with exact excerpts, source versions, pages, and retrieval scores. The **Replanning** box explains equipment exclusions with citations and updates the candidate units. The configured live model audits the replacement selection again. When the result opens, expand **Agent activity history** to review the saved run. See [live activity](docs/live-activity.md) for the stream contract and verified behavior.
 
 ## Architecture
 
@@ -73,7 +75,7 @@ flowchart TD
   C --> T[OpenTelemetry and persisted spans]
 ~~~
 
-Offline mode is a deterministic baseline. Gemini mode executes bounded tool-calling specialist loops and a separate verification call. Baseline verdicts and typed backend guards remain authoritative. Framework checkpoints preserve execution state; reservations remain authoritative business records.
+Offline mode is a deterministic baseline. Gemini and Groq modes execute bounded tool-calling specialist loops and a separate verification call. Baseline verdicts and typed backend guards remain authoritative. Framework checkpoints preserve execution state; reservations remain authoritative business records.
 
 ## Evaluation
 

@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 def compare(single, dynamic):
-    if single["mode"] != "gemini" or dynamic["mode"] != "gemini":
-        raise ValueError("Routing comparisons require live Gemini reports, not offline timings")
+    if single["mode"] not in {"gemini", "groq"} or dynamic["mode"] != single["mode"]:
+        raise ValueError("Routing comparisons require live reports from the same provider, not offline timings")
     if {c["id"] for c in single["cases"]} != {c["id"] for c in dynamic["cases"]}:
         raise ValueError("Reports must cover the same scenarios")
     first, second = single["estimated_model_cost_usd"], dynamic["estimated_model_cost_usd"]

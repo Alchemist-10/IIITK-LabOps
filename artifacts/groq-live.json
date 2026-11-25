@@ -1,0 +1,105 @@
+{
+  "recorded_at": "2026-11-25T15:10:33.143968+00:00",
+  "mode": "groq",
+  "index": {
+    "documents": 7,
+    "chunks": 31,
+    "providers": [
+      "fastembed:BAAI/bge-base-en-v1.5"
+    ],
+    "dimensions": [
+      768
+    ],
+    "source_versions_preserved": true
+  },
+  "cases": [
+    {
+      "request_id": "d18ea268-cb33-4090-9cb4-53196ed977dc",
+      "status": "proposed",
+      "trace_id": "77819d16-b47e-41da-bffc-b13d6ad0c6d1",
+      "elapsed_ms": 9721.9,
+      "selected": [
+        "music:MIC-02",
+        "music:MIC-03"
+      ],
+      "replans": 1,
+      "activity_events": 52,
+      "final_citations": 7,
+      "citation_quote_integrity": true,
+      "model_providers": [
+        "groq"
+      ],
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "model_calls": 7,
+      "input_tokens": 7167,
+      "output_tokens": 1008,
+      "model_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "verifier_passes": 2
+    },
+    {
+      "request_id": "d3906b3d-a774-4846-afe0-079c5e6890c3",
+      "status": "proposed",
+      "trace_id": "ec415beb-d343-42e0-82d5-273f435ee5d9",
+      "elapsed_ms": 7828.5,
+      "selected": [
+        "music:MIC-02",
+        "music:MIC-03"
+      ],
+      "replans": 1,
+      "activity_events": 52,
+      "final_citations": 7,
+      "citation_quote_integrity": true,
+      "model_providers": [
+        "groq"
+      ],
+      "models": [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ],
+      "model_calls": 7,
+      "input_tokens": 7168,
+      "output_tokens": 915,
+      "model_tools": [
+        "tool.check_inventory",
+        "tool.search_guidance"
+      ],
+      "verifier_passes": 2
+    }
+  ],
+  "browser": {
+    "live_activity_before_completion": true,
+    "provider_label": "GROQ LIVE",
+    "final_status": "Awaiting review",
+    "recorded_history_visible": true
+  },
+  "ingestion": {
+    "source": "synthetic in-memory manual, not stored in live documents",
+    "provider": "groq",
+    "embedding_provider": "fastembed:BAAI/bge-base-en-v1.5",
+    "chunks": 3,
+    "dimensions": [
+      768
+    ],
+    "rules": [
+      "phantom_power",
+      "dry_only",
+      "phantom_power",
+      "dry_only"
+    ],
+    "exact_quotes": true,
+    "latency_ms": 2642.2,
+    "google_client_disabled": true,
+    "embedding_hub_offline": true
+  },
+  "limits": [
+    "Two synthetic microphone smoke runs and one in-memory ingestion check, not a general live accuracy benchmark.",
+    "Development transport/model-selection failures occurred before final configuration; these two cases do not establish an availability rate.",
+    "Free Groq quotas still apply. Historical Gemini runs are retained. No cloud deployment or customer adoption is claimed."
+  ]
+}

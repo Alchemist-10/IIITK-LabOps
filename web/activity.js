@@ -131,7 +131,7 @@
     const badge = element(
       "span",
       "activity-badge",
-      recorded ? "RECORDED" : mode === "gemini" ? "LIVE" : "OFFLINE BASELINE",
+      recorded ? "RECORDED" : mode !== "offline" ? "LIVE" : "OFFLINE BASELINE",
     );
     header.append(title, badge);
     const headline = element(
@@ -229,9 +229,21 @@
       const d = event.data || {};
       panel.dataset.lastEvent = event.type;
       if (event.type === "provider.retry") {
-        const row = element("li", "activity-step", "Gemini retry · " + d.stage + " · attempt " + d.attempt + "/" + d.max_attempts);
+        const row = element(
+          "li",
+          "activity-step",
+          (d.provider || "Model") +
+            " retry · " +
+            d.stage +
+            " · attempt " +
+            d.attempt +
+            "/" +
+            d.max_attempts,
+        );
         timeline.append(row);
-        headline.textContent = "Gemini is taking longer than expected · retrying";
+        headline.textContent =
+          (d.provider || "Model") +
+          " is taking longer than expected · retrying";
         subtext.textContent = d.message;
       }
       if (event.type === "run.started") {
@@ -239,7 +251,7 @@
         panel.dataset.traceId = event.trace_id;
         badge.textContent = recorded
           ? "RECORDED"
-          : d.mode === "gemini"
+          : d.mode !== "offline"
             ? "LIVE"
             : "OFFLINE BASELINE";
       }
@@ -259,7 +271,7 @@
         }
         if (d.name.startsWith("model."))
           subtext.textContent =
-            "Gemini call · " + (d.model || "configured model");
+            "Model call · " + (d.model || "configured model");
         if (d.name === "retrieval.hybrid")
           subtext.textContent =
             "Searching this lab’s policy and manual passages…";

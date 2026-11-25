@@ -138,10 +138,10 @@ def prepare_document(name, data, embedder, lab_id="onboarding"):
     pages = read_document(name, data)
     chunks = split_chunks(pages)
     rules, ingestion_trace = extract_rules(chunks), None
-    if embedder.settings.ai_mode == "gemini":
+    if embedder.settings.ai_mode in {"gemini", "groq"}:
         from opentelemetry import trace as otel_trace
         from .telemetry import InvestigationTrace
-        ingestion_trace = InvestigationTrace(getattr(embedder, "tracer", otel_trace.get_tracer("labops")), lab_id, "gemini")
+        ingestion_trace = InvestigationTrace(getattr(embedder, "tracer", otel_trace.get_tracer("labops")), lab_id, embedder.settings.ai_mode)
         model_rules = grounded_model_rules(pages, embedder, ingestion_trace)
         rules = merge_grounded_rules(rules, model_rules)
     return {"name": Path(name).name[:200], "content": "\n\n".join(pages),

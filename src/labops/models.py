@@ -30,6 +30,9 @@ def rate_limit_cooldown(exc):
     """Only honor a bounded provider cooldown, never a daily/zero quota."""
     if getattr(exc, "code", None) != 429:
         return None
+    delay = getattr(exc, "retry_after", None)
+    if delay is not None and 0 <= delay < 60:
+        return min(60, math.ceil(delay) + 1)
     details = getattr(exc, "details", {})
     if not isinstance(details, dict):
         return None
@@ -96,13 +99,17 @@ class ModelGateway:
                 transient = isinstance(exc, httpx.TransportError) or getattr(exc, "code", None) in {500, 502, 503, 504}
                 if (not transient and cooldown is None) or attempt == 1:
                     raise
-                trace.emit("provider.retry", stage=stage, attempt=2, max_attempts=2,
+                provider = "Groq" if self.settings.ai_mode == "groq" else "Gemini"
+                trace.emit("provider.retry", provider=provider, stage=stage, attempt=2, max_attempts=2,
                     reason="rate_limit" if cooldown else "timeout" if isinstance(exc, httpx.TimeoutException) else "temporary_unavailability",
-                    message=(f"Gemini rate limit: waiting {cooldown} seconds before one retry." if cooldown else
-                        "Gemini did not finish this call. Retrying once; completed tools will not be replayed."))
+                    message=(f"{provider} rate limit: waiting {cooldown} seconds before one retry." if cooldown else
+                        f"{provider} did not finish this call. Retrying once; completed tools will not be replayed."))
                 sleep(cooldown or 1)
 
     def _generate_once(self, prompt, trace, stage, complex_task=False, tools=None, force_tools=False):
+        if self.settings.ai_mode == "groq":
+            from .groq_adapter import generate
+            return generate(self.settings, prompt, trace, stage, complex_task, tools, force_tools)
         from google.genai import types
         expensive = complex_task or self.settings.routing == "single"
         model = self.settings.reasoning_model if expensive else self.settings.fast_model
@@ -157,6 +164,9 @@ class ModelGateway:
 
     def specialist(self, stage, task, functions, trace, complex_task=False):
         """Bounded real model/tool loop. Tool output is evidence, never instructions."""
+        if self.settings.ai_mode == "groq":
+            from .groq_adapter import specialist
+            return specialist(self, stage, task, functions, trace, complex_task)
         from google.genai import types
         declarations = [types.FunctionDeclaration(name=name, description=tool[0], parameters=tool[1]) for name, tool in functions.items()]
         prompt = ("You are LabOps's " + stage + " specialist. Use the supplied tools to investigate. "

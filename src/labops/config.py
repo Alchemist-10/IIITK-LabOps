@@ -16,6 +16,8 @@ class Settings:
     fast_model: str = field(default_factory=lambda: os.getenv("LABOPS_FAST_MODEL", "gemini-3.1-flash-lite"))
     reasoning_model: str = field(default_factory=lambda: os.getenv("LABOPS_REASONING_MODEL", "gemini-3.5-flash-lite"))
     embedding_model: str = field(default_factory=lambda: os.getenv("LABOPS_EMBEDDING_MODEL", "gemini-embedding-001"))
+    local_embedding_model: str = "BAAI/bge-base-en-v1.5"
+    local_embedding_cache: Path = field(default_factory=lambda: ROOT / "var" / "embedding-models")
     seed_demo: bool = field(default_factory=lambda: os.getenv("LABOPS_SEED_DEMO", "true").lower() == "true")
     var_dir: Path = field(default_factory=lambda: ROOT / "var")
 
@@ -33,5 +35,11 @@ class Settings:
             if not secret_file.exists():
                 secret_file.write_text(secrets.token_urlsafe(48), encoding="utf-8")
             self.auth_secret = secret_file.read_text(encoding="utf-8").strip()
-        if self.ai_mode not in {"offline", "gemini"}:
-            raise ValueError("LABOPS_AI_MODE must be offline or gemini")
+        if self.ai_mode not in {"offline", "gemini", "groq"}:
+            raise ValueError("LABOPS_AI_MODE must be offline, gemini, or groq")
+        if self.ai_mode == "groq":
+            # A stale Gemini model in .env must never trigger a Google call.
+            if self.fast_model.startswith("gemini"):
+                self.fast_model = "openai/gpt-oss-20b"
+            if self.reasoning_model.startswith("gemini"):
+                self.reasoning_model = "openai/gpt-oss-120b"

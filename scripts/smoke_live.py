@@ -42,8 +42,8 @@ def run(base_url, output, resume=False):
     results, lifecycle, attempts = [], [], []
     with httpx.Client(base_url=base_url, timeout=180) as client:
         health = client.get('/api/health').raise_for_status().json()
-        if health['mode'] != 'gemini' or not health['demo']:
-            raise RuntimeError('This smoke test requires live Gemini mode and the synthetic demo identities. Do not run against real lab data.')
+        if health['mode'] not in {'gemini','groq'} or not health['demo']:
+            raise RuntimeError('This smoke test requires live AI mode and the synthetic demo identities. Do not run against real lab data.')
         if resume and Path(output).exists():
             previous=json.loads(Path(output).read_text(encoding='utf-8'))
             if previous['models'] != health['models'] or previous['retrieval'] != health['retrieval']:
