@@ -16,7 +16,7 @@ def wire(chunks):
 
 def text_response(text):
     return [{"choices": [{"delta": {"content": text}, "finish_reason": "stop"}],
-        "x_groq": {"usage": {"prompt_tokens": 50, "completion_tokens": 20}}}]
+        "x_groq": {"usage": {"prompt_tokens": 50, "completion_tokens": 20, "completion_time": .1}}}]
 
 
 def test_groq_native_tool_fragments_and_summary_never_call_google(tmp_path, monkeypatch):
@@ -46,6 +46,8 @@ def test_groq_native_tool_fragments_and_summary_never_call_google(tmp_path, monk
     assert any(r["name"] == "tool.search_guidance" and r["attributes"]["labops.tool_origin"] == "model" for r in trace.records)
     assert trace.records[-1]["attributes"]["gen_ai.system"] == "groq"
     assert trace.records[-1]["attributes"]["gen_ai.usage.input_tokens"] == 50
+    assert trace.records[-1]["attributes"]["labops.output_tokens_per_second"] == 200
+    assert trace.records[-1]["attributes"]["gen_ai.usage.reasoning_tokens"] is None
     assert "private-test-key" not in json.dumps(trace.events)
     provider.shutdown()
 

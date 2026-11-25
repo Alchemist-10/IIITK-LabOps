@@ -87,12 +87,16 @@ def generate(settings, prompt, trace, stage, complex_task=False, tools=None, for
                 "name": call["name"], "arguments": call["arguments"]}})
         in_tokens = usage.get("prompt_tokens") if usage else None
         out_tokens = usage.get("completion_tokens") if usage else None
-        reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) if usage else None
+        reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens") if usage else None
+        generation_time = usage.get("completion_time") if usage else None
+        # Groq reports completion time including reasoning. Do not divide total
+        # completion tokens by a text-only interval when reasoning is unknown.
+        rate = round(out_tokens/generation_time, 3) if out_tokens is not None and generation_time and generation_time > 0 else None
         attrs.update({"gen_ai.usage.input_tokens": in_tokens, "gen_ai.usage.output_tokens": out_tokens,
             "gen_ai.usage.reasoning_tokens": reasoning,
             "labops.ttft_ms": round((first_text-started)*1000, 2) if first_text else None,
-            "labops.output_tokens_per_second": round(max(out_tokens-(reasoning or 0)-1, 0)/(last_text-first_text), 3)
-                if out_tokens and first_text and last_text > first_text else None})
+            "labops.output_tokens_per_second": rate,
+            "labops.generation_rate_basis": "provider-reported completion tokens / completion time; includes reasoning" if rate is not None else "unavailable: provider completion timing missing"})
         # Price estimates are provider-specific: old Gemini rates cannot leak in.
         tier = "REASONING" if expensive else "FAST"
         rates = [os.getenv("LABOPS_GROQ_" + tier + suffix + "_USD_PER_MILLION") for suffix in ["_INPUT", "_OUTPUT"]]
