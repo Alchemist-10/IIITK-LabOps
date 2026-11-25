@@ -28,6 +28,8 @@ The application permits four streaming workers per process. Each trace records a
 
 Closing the panel leaves the local server checking the request. If the connection is interrupted, the UI directs the user to Requests instead of automatically starting another paid analysis. A known provider failure preserves the activity and permits an explicit retry against the same request ID. A background result cannot replace a newly opened form or render under a different signed-in account/lab.
 
+Generation calls allow 60 seconds per attempt. Transport failures and provider 500/502/503/504 responses receive one application-controlled retry, shown as **Gemini retry** in the live and saved timeline. SDK generation retries are disabled to avoid multiplying attempts. Each attempt has its own model span; partial answers are discarded before retry, and tools execute only after a complete response. Authentication, quota, and validation failures are not automatically retried. Provider failure remains possible after the bounded retry; the UI reports it rather than switching silently to an offline result.
+
 Streams attach to the current server process. Finished histories persist in the request plan, but this feature does not add distributed job resumption after server termination. Production hosting must provide worker CPU after client disconnect or use a durable job service. Cloud deployment and remote trace delivery remain separate work.
 
 ## Validation

@@ -6,6 +6,55 @@ from labops.onboarding import extract_rules, merge_grounded_rules
 from labops.telemetry import InvestigationTrace, setup_telemetry
 
 
+def test_transport_timeout_discards_partial_stream_and_retries_visibly(tmp_path):
+    import httpx
+    settings = Settings(var_dir=tmp_path, ai_mode="gemini")
+    tracer, provider = setup_telemetry()
+    trace = InvestigationTrace(tracer, "music", "gemini")
+    closed = []
+    def incomplete(**kwargs):
+        yield SimpleNamespace(text='{"items": BROKEN', function_calls=[], usage_metadata=None)
+        raise httpx.ReadTimeout("provider stalled")
+    good_chunk = SimpleNamespace(text='{"items":[]}', function_calls=[], usage_metadata=None)
+    clients = [SimpleNamespace(models=SimpleNamespace(generate_content_stream=incomplete), close=lambda: closed.append(1)),
+        SimpleNamespace(models=SimpleNamespace(generate_content_stream=lambda **kw: iter([good_chunk])), close=lambda: closed.append(2))]
+    with patch("labops.models.make_client", side_effect=clients) as factory, patch("time.sleep"):
+        result = ModelGateway(settings).generate("Find equipment", trace, "intent")
+    assert result["text"] == '{"items":[]}'
+    assert closed == [1, 2]
+    assert factory.call_count == 2
+    assert all(c.kwargs == {"retry_attempts": 1} for c in factory.call_args_list)
+    retry = [e for e in trace.events if e["type"] == "provider.retry"]
+    assert len(retry) == 1 and retry[0]["data"]["reason"] == "timeout"
+    assert len([r for r in trace.records if r["name"] == "model.intent"]) == 2
+    provider.shutdown()
+
+
+def test_generation_retry_is_bounded_and_does_not_retry_credentials(tmp_path):
+    import httpx
+    import pytest
+    settings = Settings(var_dir=tmp_path, ai_mode="gemini")
+    tracer, provider = setup_telemetry()
+    gateway = ModelGateway(settings)
+    trace = InvestigationTrace(tracer, "music", "gemini")
+    with patch.object(gateway, "_generate_once", side_effect=httpx.ReadTimeout("stall")) as call, patch("time.sleep"):
+        with pytest.raises(httpx.ReadTimeout):
+            gateway.generate("Find equipment", trace, "intent")
+        assert call.call_count == 2
+    class Denied(Exception):
+        code = 403
+    with patch.object(gateway, "_generate_once", side_effect=Denied()) as call, patch("time.sleep"):
+        with pytest.raises(Denied):
+            gateway.generate("Find equipment", trace, "intent")
+        assert call.call_count == 1
+    class Unavailable(Exception):
+        code = 503
+    with patch.object(gateway, "_generate_once", side_effect=[Unavailable(), {"text": "ok"}]) as call, patch("time.sleep"):
+        assert gateway.generate("Find equipment", trace, "intent")["text"] == "ok"
+        assert call.call_count == 2
+    provider.shutdown()
+
+
 def test_negated_requirement_does_not_become_a_restriction():
     rules = extract_rules([(1, "Equipment model: Test D1\n\nDoes not require 48 V phantom power.")])
     assert not rules

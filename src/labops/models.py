@@ -3,11 +3,11 @@ import os
 from time import perf_counter
 
 
-def make_client():
+def make_client(retry_attempts=2):
     from google import genai
     from google.genai import types
     # Bound provider stalls and transient-error retries for interactive requests.
-    http_options = types.HttpOptions(timeout=30000, retry_options=types.HttpRetryOptions(attempts=2))
+    http_options = types.HttpOptions(timeout=60000, retry_options=types.HttpRetryOptions(attempts=retry_attempts))
     if os.getenv("LABOPS_GEMINI_BACKEND", "vertex") == "api_key":
         if not os.getenv("GEMINI_API_KEY"):
             raise RuntimeError("Set GEMINI_API_KEY for the api_key backend")
@@ -48,6 +48,23 @@ class ModelGateway:
         self.settings = settings
 
     def generate(self, prompt, trace, stage, complex_task=False, tools=None, force_tools=False):
+        import httpx
+        from time import sleep
+        # Retry only generation, before any tool is executed. A partial stream is
+        # discarded by _generate_once; a retry must never concatenate two answers.
+        for attempt in range(2):
+            try:
+                return self._generate_once(prompt, trace, stage, complex_task, tools, force_tools)
+            except Exception as exc:
+                transient = isinstance(exc, httpx.TransportError) or getattr(exc, "code", None) in {500, 502, 503, 504}
+                if not transient or attempt == 1:
+                    raise
+                trace.emit("provider.retry", stage=stage, attempt=2, max_attempts=2,
+                    reason="timeout" if isinstance(exc, httpx.TimeoutException) else "temporary_unavailability",
+                    message="Gemini did not finish this call. Retrying once; completed tools will not be replayed.")
+                sleep(1)
+
+    def _generate_once(self, prompt, trace, stage, complex_task=False, tools=None, force_tools=False):
         from google.genai import types
         expensive = complex_task or self.settings.routing == "single"
         model = self.settings.reasoning_model if expensive else self.settings.fast_model
@@ -63,7 +80,8 @@ class ModelGateway:
         if tools and force_tools:
             config.tool_config = types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="ANY"))
         with trace.span("model." + stage, **{"gen_ai.request.model": model, "gen_ai.system": "gemini", "labops.model_tier": tier.lower()}) as attrs:
-            client = make_client()
+            # The application owns retries so they are bounded and visible.
+            client = make_client(retry_attempts=1)
             started = perf_counter()
             first_text = last_text = None
             fragments, calls, response_parts, usage = [], [], [], None

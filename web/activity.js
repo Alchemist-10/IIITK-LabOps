@@ -228,6 +228,12 @@
     function receive(event) {
       const d = event.data || {};
       panel.dataset.lastEvent = event.type;
+      if (event.type === "provider.retry") {
+        const row = element("li", "activity-step", "Gemini retry · " + d.stage + " · attempt " + d.attempt + "/" + d.max_attempts);
+        timeline.append(row);
+        headline.textContent = "Gemini is taking longer than expected · retrying";
+        subtext.textContent = d.message;
+      }
       if (event.type === "run.started") {
         panel.dataset.requestId = d.request_id;
         panel.dataset.traceId = event.trace_id;

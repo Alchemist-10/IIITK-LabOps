@@ -79,6 +79,11 @@ class BorrowingService:
         except Exception as exc:
             code = getattr(exc, "code", None)
             message = "Analysis failed (" + type(exc).__name__ + "). Check provider configuration or retry."
+            import httpx
+            if isinstance(exc, httpx.TimeoutException):
+                message = "Gemini did not respond within the time limit after a retry. Your request is saved; try checking it again shortly."
+            elif isinstance(exc, httpx.TransportError):
+                message = "The server could not maintain its connection to Gemini. Your request is saved; check network access and try again."
             if code == 429:
                 message = "Gemini quota reached. Check AI Studio usage or wait for the quota to reset."
             elif code in {500, 502, 503, 504}:
