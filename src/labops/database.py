@@ -1,7 +1,7 @@
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from uuid import uuid4
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, create_engine, event, text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, JSON, LargeBinary, String, Text, UniqueConstraint, create_engine, event, text
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
@@ -81,6 +81,14 @@ class Chunk(Base):
     embedding_provider: Mapped[str] = mapped_column(String(100))
 
 
+class DocumentOriginal(Base):
+    __tablename__ = "document_originals"
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    ocr_pages: Mapped[list] = mapped_column(JSON, default=list)
+    reviewed: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class BorrowRequest(Base):
     __tablename__ = "borrow_requests"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
@@ -94,6 +102,27 @@ class BorrowRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     __table_args__ = (UniqueConstraint("user_id", "lab_id", "idempotency_key"),)
+
+
+class AnalysisJob(Base):
+    __tablename__ = "analysis_jobs"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    request_id: Mapped[str] = mapped_column(ForeignKey("borrow_requests.id"), index=True)
+    operation_key: Mapped[str] = mapped_column(String(110))
+    payload: Mapped[dict] = mapped_column(JSON)
+    state: Mapped[str] = mapped_column(String(12), default="queued")
+    attempt: Mapped[int] = mapped_column(Integer, default=0)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    response: Mapped[dict | None] = mapped_column(JSON)
+    __table_args__ = (UniqueConstraint("request_id", "operation_key"), Index("analysis_jobs_queue", "state", "lease_until", "created_at"))
+
+
+class AnalysisEvent(Base):
+    __tablename__ = "analysis_events"
+    job_id: Mapped[str] = mapped_column(ForeignKey("analysis_jobs.id"), primary_key=True)
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
+    event: Mapped[dict] = mapped_column(JSON)
 
 
 class Reservation(Base):
@@ -129,6 +158,18 @@ class SpanRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class SchemaRevision(Base):
+    __tablename__ = "schema_revision"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+
+
+# Keep each revision additive and explicit. Revision 1 also adopts existing installations.
+SCHEMA_TABLES = {
+    1: (User, Lab, Membership, Asset, Document, Chunk, BorrowRequest, Reservation, AuditEvent, SpanRecord),
+    2: (DocumentOriginal, AnalysisJob, AnalysisEvent),
+}
+
+
 class Database:
     def __init__(self, url):
         options = {"pool_pre_ping": True}
@@ -151,7 +192,17 @@ class Database:
                 connection.execute(text("SELECT pg_advisory_xact_lock(76843012)"))
                 connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
                 connection.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist"))
-            Base.metadata.create_all(connection)
+            else:
+                connection.exec_driver_sql("BEGIN IMMEDIATE")
+            revisions = SchemaRevision.__table__
+            revisions.create(connection, checkfirst=True)
+            applied = set(connection.execute(revisions.select()).scalars())
+            if applied - SCHEMA_TABLES.keys():
+                raise RuntimeError("Database schema is newer than this application. Use the matching release.")
+            for number, tables in SCHEMA_TABLES.items():
+                if number not in applied:
+                    Base.metadata.create_all(connection, tables=[table.__table__ for table in tables])
+                    connection.execute(revisions.insert().values(id=number))
             if self.is_postgres:
                 connection.execute(text("""DO $$ BEGIN
                   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='reservation_no_overlap') THEN

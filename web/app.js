@@ -209,9 +209,10 @@ function navItem(page, label, symbol) {
     inventory: "02",
     requests: "03",
     evidence: "04",
-    insights: "05",
-    onboarding: "06",
-    members: "07",
+    updates: "05",
+    insights: "06",
+    onboarding: "07",
+    members: "08",
   }[page];
   return `<button class="nav-item ${state.page === page ? "active" : ""}" data-page="${page}" ${state.page === page ? 'aria-current="page"' : ""}><span class="nav-number">${number}</span>${icon(symbol)}<span>${label}</span>${page === "requests" && state.requests.some((r) => r.status === "proposed") ? '<span class="nav-dot" aria-label="Requests awaiting review"></span>' : ""}</button>`;
 }
@@ -222,6 +223,7 @@ async function render() {
     navItem("inventory", "Equipment", "box") +
     navItem("requests", "Requests", "list") +
     navItem("evidence", "Evidence library", "book") +
+    navItem("updates", "Updates", "clock") +
     (manager() ? navItem("insights", "Insights", "chart") : "") +
     (state.user.is_admin
       ? "<div class='sidebar-label'>Administration</div>" +
@@ -298,6 +300,17 @@ async function render() {
     content.innerHTML = "<div class='empty'>Loading workspace insights…</div>";
     await insights(content);
   }
+  if (state.page === "updates") {
+    content.innerHTML = heading("Loan updates", "Recent activity for this workspace.", false);
+    try {
+      const updates = await api("/labs/" + state.lab.id + "/updates");
+      content.insertAdjacentHTML("beforeend", "<div class='panel'>" + (updates.map((item) =>
+        `<div class='request-row'><button class='request-link' data-request='${e(item.request_id)}'><strong>${e(item.title)}</strong><small>${e(date(item.created_at))}</small></button></div>`).join("") ||
+        "<div class='empty'>No updates yet.</div>") + "</div>");
+    } catch (error) {
+      content.insertAdjacentHTML("beforeend", "<p class='error-message'>" + e(error.message) + "</p>");
+    }
+  }
   const search = document.querySelector("#inventory-search");
   if (search)
     search.oninput = () => {
@@ -312,11 +325,12 @@ async function render() {
       const body = new FormData();
       body.append("file", upload.files[0]);
       try {
-        await api("/labs/" + state.lab.id + "/documents", {
+        const result = await api("/labs/" + state.lab.id + "/documents", {
           method: "POST",
           body,
         });
-        toast("Guidance updated. Existing proposals need a fresh check.");
+        toast(result.pending_review ? "Scan processed. Review the text against the original before publishing." :
+          "Guidance updated. Existing proposals need a fresh check.");
         await refresh();
       } catch (error) {
         toast(error.message);
@@ -371,7 +385,7 @@ function overview() {
         ? "The review queue, the register, and the next handover."
         : "Find your equipment. Get it checked. Make something.",
     ) +
-    `<div class="stats">${stat("Ready units", ready, "of " + state.assets.length + " in the register", "box")}${stat("Awaiting review", pending, "Proposals to be reviewed", "clock")}${stat("Active loans", active, "Approved or collected", "list")}${stat("Source documents", state.documents.length, "Policies & manuals", "book")}</div>
+    `<div class="stats">${stat("Ready units", ready, "of " + state.assets.length + " in the register", "box")}${stat("Awaiting review", pending, "Proposals to be reviewed", "clock")}${stat("Active loans", active, "Approved or collected", "list")}${stat("Source documents", state.documents.filter((d) => !d.pending_review).length, "Policies & manuals", "book")}</div>
     <div class="desk-grid"><section class="panel queue-panel"><div class="panel-head"><div><div class="section-index">01 / REQUESTS</div><h2>${manager() ? "At the review desk" : "Your request queue"} <span class="subtle-count">${pending} awaiting review</span></h2></div><button class="text-button" data-page="requests">All requests ↗</button></div>${requestRows(queue.slice(0, 4))}</section>
     <aside class="desk-note" aria-label="Borrowing guidance"><div class="section-index">BEFORE THE HANDOVER</div><h2>A request with<br>the details checked.</h2><p>Tell us the event, the dates, and the conditions. We’ll check the lab guidance and prepare a proposal for review.</p><div class="desk-route"><span>Request</span><span>Evidence</span><span>Review</span></div><button class="text-button" data-page="evidence">Open lab guidance ↗</button><div class="desk-note-footer">${e(state.lab.name)}<br><span>${e(state.lab.config.description)}</span></div></aside></div>
     <section class="panel register-panel"><div class="panel-head"><div><div class="section-index">02 / EQUIPMENT REGISTER</div><h2>On the shelves</h2></div><button class="text-button" data-page="inventory">Full register ↗</button></div><div class="register-head" aria-hidden="true"><span>Equipment / model</span><span>Unit ID</span><span>Condition</span><span>Next step</span></div>${equipmentRows(state.assets.slice(0, 5), false)}</section>
@@ -510,16 +524,21 @@ function evidence() {
           e(human(d.kind)) +
           " · " +
           d.constraints +
-          " explicit constraints</div><details><summary>Read source document</summary><pre>" +
+          " explicit constraints" +
+          (d.pending_review ? " · Awaiting OCR review (pages " + d.ocr_pages.join(", ") + ")" : "") +
+          "</div><details><summary>" + (d.pending_review ? "Review recognized text" : "Read source document") + "</summary><pre>" +
           e(d.content) +
-          "</pre></details></article>",
+          "</pre></details>" +
+          (d.has_original ? `<button class='text-button' data-original='${e(d.id)}'>Download original</button>` : "") +
+          (d.pending_review ? `<button class='secondary' data-activate-source='${e(d.id)}'>Publish reviewed scan</button>` : "") +
+          "</article>",
       )
       .join("") +
     "</div>" +
     (manager()
       ? "<div class='upload-inline'><label class='secondary' for='upload-evidence'>" +
         icon("upload") +
-        "Add or update guidance</label><input class='sr-only' id='upload-evidence' type='file' accept='.pdf,.md,.txt'><span class='muted'>PDF, Markdown, or text. Same-name uploads replace the active version.</span></div>"
+        "Add or update guidance</label><input class='sr-only' id='upload-evidence' type='file' accept='.pdf,.md,.txt'><span class='muted'>PDF, Markdown, or text. Scans require review before publication.</span></div>"
       : "") +
     "<p class='footnote'>Proposals retain source versions. Updating guidance requires pending proposals to be checked again.</p>"
   );
@@ -599,7 +618,7 @@ function onboarding() {
       "Upload a configuration, individual inventory units, and source guidance.",
       false,
     ) +
-    "<div class='onboard-grid'><div class='panel'><div class='panel-head'><div><h2>Onboard a lab</h2><p>Uses the existing borrowing workflow and supported rule schema.</p></div></div><form id='onboard-form' class='onboard-form'><div class='form-field'><label for='config-file'>Lab configuration</label><input id='config-file' type='file' name='config_yaml' accept='.yaml,.yml' required><small>Unique lab ID, categories, approval rules, and borrowing limits.</small></div><div class='form-field'><label for='inventory-file'>Inventory CSV</label><input id='inventory-file' type='file' name='inventory_csv' accept='.csv' required><small>One row per physical unit, with status and capability metadata.</small></div><div class='form-field'><label for='document-files'>Policies and equipment manuals</label><input id='document-files' type='file' name='documents' multiple accept='.pdf,.md,.txt' required><small>PDFs must have extractable text. Sources remain isolated to this lab.</small></div><div id='onboard-message'></div><button class='primary' type='submit'>" +
+    "<div class='onboard-grid'><div class='panel'><div class='panel-head'><div><h2>Onboard a lab</h2><p>Uses the existing borrowing workflow and supported rule schema.</p></div></div><form id='onboard-form' class='onboard-form'><div class='form-field'><label for='config-file'>Lab configuration</label><input id='config-file' type='file' name='config_yaml' accept='.yaml,.yml' required><small>Unique lab ID, categories, approval rules, and borrowing limits.</small></div><div class='form-field'><label for='inventory-file'>Inventory CSV</label><input id='inventory-file' type='file' name='inventory_csv' accept='.csv' required><small>One row per physical unit, with status and capability metadata.</small></div><div class='form-field'><label for='document-files'>Policies and equipment manuals</label><input id='document-files' type='file' name='documents' multiple accept='.pdf,.md,.txt' required><small>Searchable PDFs and scans are supported. Review scans before publishing.</small></div><div id='onboard-message'></div><button class='primary' type='submit'>" +
     icon("plus") +
     "Create lab workspace</button></form></div><aside><div class='panel'><div class='panel-head'><div><h2>Start from a working example</h2><p>Change the lab ID before uploading.</p></div></div><div class='template-list'>" +
     ["lab.yaml", "inventory.csv", "policy.md", "manual-sensor.md"]
@@ -679,7 +698,8 @@ function bindOnboarding() {
         method: "POST",
         body: new FormData(event.target),
       });
-      toast(result.name + " is ready: " + result.units + " units imported.");
+      toast(result.name + " is ready: " + result.units + " units imported." +
+        (result.pending_review ? " Review scanned sources on the guidance shelf." : ""));
       state.labs = await api("/labs");
       state.lab = state.labs.find((l) => l.id === result.id);
       state.page = "overview";
@@ -868,13 +888,14 @@ async function submitPlan(event) {
           "Idempotency-Key": form.dataset.key,
         },
       },
-      (event) => {
+      (event, attempt) => {
         if (event.type === "run.started") {
           requestId = event.data.request_id;
           form.dataset.requestId = requestId;
         }
-        activity.receive(event);
+        activity.receive(event, attempt);
       },
+      { rejoin: (id) => analysisEvents(labId, id), onReconnect: activity.reconnecting },
     );
     activity.finish(result.status);
     if (state.token !== ownerToken || state.lab?.id !== labId) return;
@@ -925,6 +946,7 @@ async function submitPlan(event) {
       };
       errorBox.append(open);
     } else {
+      if (error.terminal) delete form.dataset.lastPayload;
       inputs.hidden = false;
       summary.remove();
       for (const field of inputs.querySelectorAll("input,select,textarea"))
@@ -948,6 +970,28 @@ function citation(c) {
     "</small></div>"
   );
 }
+function analysisEvents(labId, jobId) {
+  return "/api/labs/" + encodeURIComponent(labId) + "/analysis/" + encodeURIComponent(jobId) + "/events";
+}
+
+async function rejoinCheck(request) {
+  const labId = state.lab.id;
+  const token = state.token;
+  const holder = detail.querySelector("[data-activity-history]");
+  const activity = LabOpsActivity.createPanel(holder, { mode: state.health.mode });
+  activity.panel.scrollIntoView({ block: "nearest" });
+  try {
+    const result = await LabOpsActivity.submit(analysisEvents(labId, request.active_check_id),
+      { headers: { Authorization: "Bearer " + token } }, activity.receive,
+      { rejoin: (id) => analysisEvents(labId, id), onReconnect: activity.reconnecting, jobId: request.active_check_id });
+    if (!holder.isConnected || !detail.open || state.token !== token || state.lab?.id !== labId) return;
+    await refresh();
+    if (holder.isConnected && detail.open) openDetail(result, true);
+  } catch (error) {
+    activity.finish(error.interrupted ? "interrupted" : "failed", error.message);
+  }
+}
+
 function openDetail(request, showActivity = false) {
   const plan = request.plan || {};
   detail.innerHTML =
@@ -969,7 +1013,7 @@ function openDetail(request, showActivity = false) {
     e(state.lab.name) +
     "</div><div class='plan-summary'>" +
     e(
-      plan.summary ||
+      (request.active_check_id ? "A check is in progress. Follow it here." : plan.summary) ||
         "Analysis has not completed. Update the request to retry.",
     ) +
     "</div>" +
@@ -1011,8 +1055,10 @@ function openDetail(request, showActivity = false) {
       plan.evidence?.slice(0, 2).map(citation).join("") ||
       "<p class='muted'>No supporting passages available.</p>") +
     "<div data-activity-history></div><div id='decision-error'></div><div class='form-actions'>" +
-    (request.user_id === state.user.id &&
-    ["proposed", "blocked", "needs_clarification", "analysis_failed"].includes(
+    (["approved", "collected"].includes(request.status)
+      ? `<button class='secondary' data-loan-calendar='${e(request.id)}'>Download calendar event</button>` : "") +
+    (!request.active_check_id && request.user_id === state.user.id &&
+    ["proposed", "blocked", "needs_clarification", "analysis_failed", "analyzing"].includes(
       request.status,
     )
       ? "<button class='secondary' data-edit='" +
@@ -1069,6 +1115,7 @@ function openDetail(request, showActivity = false) {
     });
   }
   if (!detail.open) detail.showModal();
+  if (request.active_check_id) void rejoinCheck(request);
 }
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
@@ -1102,6 +1149,35 @@ document.addEventListener("click", async (event) => {
   if (button.dataset.request) {
     const request = state.requests.find((r) => r.id === button.dataset.request);
     if (request) openDetail(request);
+    return;
+  }
+  if (button.dataset.loanCalendar) {
+    try {
+      await downloadFile("/api/labs/" + state.lab.id + "/requests/" + encodeURIComponent(button.dataset.loanCalendar) + "/calendar", "labops-loan.ics");
+    } catch (error) {
+      toast(error.message);
+    }
+    return;
+  }
+  if (button.dataset.original || button.dataset.activateSource) {
+    const source = state.documents.find((d) => d.id === (button.dataset.original || button.dataset.activateSource));
+    if (!source) return;
+    const path = "/labs/" + state.lab.id + "/documents/" + encodeURIComponent(source.id);
+    if (button.dataset.activateSource && !window.confirm("Have you compared the recognized text with the original, including model names and restrictions? Publishing makes this the active source.")) return;
+    button.disabled = true;
+    try {
+      if (button.dataset.original) {
+        await downloadFile("/api" + path + "/original", source.name);
+      } else {
+        await api(path + "/activate", { method: "POST" });
+        toast("Reviewed scan published.");
+        await refresh();
+      }
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      button.disabled = false;
+    }
     return;
   }
   if (button.dataset.assetStatus) {
@@ -1178,6 +1254,16 @@ document.addEventListener("click", async (event) => {
   if (button.dataset.action === "demo-manager")
     await login("meera@labops.demo", "labops-demo");
 });
+async function downloadFile(path, name) {
+  const response = await fetch(path, { headers: { Authorization: "Bearer " + state.token } });
+  if (!response.ok) throw new Error("This download is unavailable.");
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
 dialog.addEventListener("cancel", () => {
   state.activeSubmission = null;
 });

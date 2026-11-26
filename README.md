@@ -13,7 +13,7 @@ Python 3.12 is required. From the repository root:
 ~~~powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\scripts\start.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ~~~
 
 Open http://127.0.0.1:8765. The sign-in screen offers student and manager demo identities. Development-only credentials: aarav@labops.demo or meera@labops.demo, password labops-demo.
@@ -34,14 +34,15 @@ uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
 ## What works
 
 - Student planning, clarification, proposal revision, request tracking, and a manager review/collection/return workflow.
-- Live agent activity in the request dialog: actual stage starts/completions, retrieved passages, candidate equipment, cited exclusions, and replanning. Completed/failed checks retain a recorded activity history.
+- Live agent activity in the request dialog: stage starts/completions, retrieved passages, candidate equipment, cited exclusions, and replanning. Browser reconnections replay missed events. If a worker stops, another can reclaim the saved check after its lease expires.
 - Individual inventory units with maintenance state; staff-only status changes.
-- Policy/manual ingestion from text PDFs, Markdown, and text, with versioned source passages.
+- Policy/manual ingestion from PDFs, Markdown, and text. Image-only pages use local English OCR. Managers compare the recognized text with the original before publication. Original files and source versions persist in the database.
 - Hybrid retrieval scoped to the authenticated lab; actual pgvector distance queries on PostgreSQL.
 - LangGraph policy research, inventory investigation, verification, bounded replanning, and durable human approval.
 - Evidence checks for explicit power, environmental, and conflicting-document constraints. Missing evidence produces clarification.
 - Multi-lab onboarding through a validated YAML schema, inventory CSV, and documents; Music and Robotics use the same importer.
 - Administrator account/membership provisioning, authorization, idempotent requests/approvals, concurrent booking checks, database-level overlap prevention, and audit events.
+- Role-scoped loan updates and authenticated calendar downloads for approved or collected loans.
 - OpenTelemetry instrumentation, local trace inspection, dynamic/single-model routing, real streamed token/latency measurements in live mode, and optional cost estimates from configured prices.
 - 100 explicit synthetic golden scenarios plus API, authorization, concurrency, restart, onboarding, and PostgreSQL tests.
 
@@ -52,6 +53,10 @@ uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
 3. Inspect the proposal's verification history. The fictional Studio C48 requires 48 V phantom power and is excluded; two compatible Field D1 units are proposed.
 4. Sign in as the manager and review the source passages before approval.
 5. Submit a competing request for the same units/time. The approval transaction rechecks availability.
+
+To show recovery, refresh the page while a check is running and reopen it under **Requests**. The agent panel replays saved activity and follows new events. Once it completes, the request shows its recorded history.
+
+To demonstrate scanned guidance, use a fresh demo database and upload the synthetic `tests/fixtures/scanned-manual.pdf` as a manager. On the **Evidence library** page, compare the recognized text with the original and publish the scan. This adds a restriction on the Field D1 microphone, so rerun the outdoor scenario to see it affect the proposal. This requires Poppler and Tesseract.
 
 The backend always enforces booking rules. A model cannot approve a request or override equipment state.
 
@@ -126,7 +131,7 @@ Supported explicit phrases include Requires 48 V phantom power, Outdoor use is p
 
 See [deployment instructions](docs/deployment.md) for PostgreSQL, model credentials, Cloud Trace/Langfuse, and private Cloud Run deployment. Production disables demo identities, requires a strong signing secret and PostgreSQL, and bootstraps an administrator from secrets.
 
-Image-only PDFs need OCR before import. Faculty approval/training are student declarations subsequently checked by the manager; this release has no institutional verification integration. Notifications, calendar integrations, durable object storage for original PDFs, and versioned schema upgrades are future work.
+Faculty approval and training are declarations checked by the manager. Institutional identity/training integrations and email or calendar synchronization require institutional access. Originals for new uploads are stored with their source versions in the database. See the [pilot checklist](docs/pilot.md) for running a staff walkthrough and recording real usage evidence.
 
 The project does not establish real student adoption, external technical-discovery sessions, live model accuracy, or a completed GCP deployment. Use those claims only after doing and measuring that work.
 

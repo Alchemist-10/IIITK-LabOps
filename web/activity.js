@@ -11,13 +11,15 @@
         const block = buffer.slice(0, match.index);
         buffer = buffer.slice(match.index + match[0].length);
         let kind = "message";
+        let sequence = 0;
         const data = [];
         for (const line of block.split(/\r?\n/)) {
           if (line.startsWith("event:")) kind = line.slice(6).trim();
+          if (line.startsWith("id:")) sequence = Number(line.slice(3).trim()) || 0;
           if (line.startsWith("data:"))
             data.push(line.slice(5).replace(/^ /, ""));
         }
-        if (data.length) receive(kind, JSON.parse(data.join("\n")));
+        if (data.length) receive(kind, JSON.parse(data.join("\n")), sequence);
       }
       if (final && buffer.trim() && !buffer.trim().startsWith(":"))
         throw new Error(
@@ -40,7 +42,30 @@
     }
   }
 
-  async function submit(url, options, receive) {
+  async function submit(url, options, receive, { rejoin, onReconnect, jobId } = {}) {
+    let cursor = 0;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await follow(url, options, (kind, data, sequence) => {
+          if (kind === "connected" && data.job_id) jobId = data.job_id;
+          if (kind === "activity") {
+            if (sequence && sequence <= cursor) return;
+            receive(data, Math.floor(sequence / 1000));
+            if (sequence) cursor = sequence;
+          }
+        });
+      } catch (error) {
+        if (!error.interrupted || !jobId || !rejoin || attempt >= 4 || options.signal?.aborted)
+          throw error;
+        onReconnect?.();
+        await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
+        url = rejoin(jobId) + "?after=" + cursor;
+        options = { headers: { Authorization: options.headers.Authorization }, signal: options.signal };
+      }
+    }
+  }
+
+  async function follow(url, options, receive) {
     let response;
     try {
       response = await fetch(url, options);
@@ -68,8 +93,8 @@
       failure,
       terminal = false;
     try {
-      await consumeEvents(response.body, (kind, data) => {
-        if (kind === "activity") receive(data);
+      await consumeEvents(response.body, (kind, data, sequence) => {
+        receive(kind, data, sequence);
         if (kind === "result") {
           result = data;
           terminal = true;
@@ -88,7 +113,7 @@
           { interrupted: true },
         );
     }
-    if (failure) throw new Error(failure.message);
+    if (failure) throw Object.assign(new Error(failure.message), { httpStatus: failure.status, terminal: true });
     if (!terminal)
       throw Object.assign(
         new Error(
@@ -225,9 +250,27 @@
       return card;
     }
 
-    function receive(event) {
+    let previousAttempt = 0;
+    function receive(event, attempt = 0) {
       const d = event.data || {};
       panel.dataset.lastEvent = event.type;
+      if (attempt > previousAttempt && attempt > 1) {
+        for (const operation of operations.values()) {
+          if (!operation.row.classList.contains("running")) continue;
+          operation.row.className = "activity-step unrecorded";
+          operation.marker.textContent = "–";
+          operation.state.textContent = "Worker stopped";
+        }
+        running.clear();
+        passages.clear();
+        sourceList.replaceChildren();
+        sourcesHeading.textContent = "Retrieved guidance · waiting for search";
+        equipment.replaceChildren();
+        findings.replaceChildren();
+        timeline.append(element("li", "activity-step", "Recovered check · attempt " + attempt));
+        headline.textContent = "A worker picked up your saved request";
+      }
+      previousAttempt = Math.max(previousAttempt, attempt);
       if (event.type === "provider.retry") {
         const row = element(
           "li",
@@ -425,7 +468,11 @@
         ? "Recorded activity from this check; source versions are retained."
         : "Open the request details to review the full proposal and activity history.";
     }
-    return { receive, finish, panel };
+    function reconnecting() {
+      headline.textContent = "Reconnecting to your saved check…";
+      subtext.textContent = "The worker can keep running while this panel reconnects.";
+    }
+    return { receive, finish, panel, reconnecting };
   }
 
   function history(target, events, options = {}) {

@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!src/
+!src/**
+!web/
+!web/**
+!examples/
+!examples/**
+**/__pycache__/**
+**/*.pyc

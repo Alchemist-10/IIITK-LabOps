@@ -24,7 +24,13 @@ Use development credentials only locally. A fresh database initializes vector/bt
 
 For the isolated PostgreSQL integration test, supply LABOPS_POSTGRES_TEST_URL pointing to a DISPOSABLE empty database. Never point this test at real lab data. CI creates its own service.
 
-Schema v1 is initialized idempotently from SQLAlchemy metadata and explicit constraints. This first release has no upgrade migration history; preserve backups and add versioned migrations before evolving a live schema.
+Startup applies numbered schema revisions inside a database transaction. Version 1 adopts existing tables and version 2 adds originals, jobs, and activity events. Back up the database before upgrading. Existing source text and citations are retained. A pre-upgrade source gets a downloadable original when a manager uploads the original again.
+
+## OCR and original files
+
+For image-only PDF pages, install Poppler (`pdftoppm`) and Tesseract with English language data, and put both commands on the server's PATH. The Docker image installs both. Searchable pages use their PDF text layer. The server caps document size, page count and OCR time. An encrypted, blank or unreadable PDF needs a clearer or searchable copy.
+
+An OCR upload is saved as an inactive version. A manager can download the original, compare the recognized text, and publish it from Evidence library. Publishing invalidates open proposals against older lab guidance. RAG retrieves only active versions. The original bytes are stored in PostgreSQL alongside the version, so include document retention and database backup size in pilot planning.
 
 ## Live Groq without Gemini
 
@@ -52,7 +58,7 @@ LABOPS_EMBEDDING_MODEL=gemini-embedding-001
 
 Start with `./scripts/start.ps1`, which loads `.env`; plain `uvicorn` does not load that file automatically. Keep the key server-side and out of Git. On an existing offline database, reupload the active source documents in live mode before testing retrieval, or choose a separate fresh database for a clean live demo. Back up existing data before changing indexes. Changing only generation models does not require rebuilding embeddings.
 
-Gemini mode uses actual bounded tool-calling loops for policy research and inventory investigation, structured intent extraction, a separate verification call, and actual document/query embeddings. Ingestion also extracts supported constraints with Gemini, rejects fabricated source quotes, and routes conditional/unsupported restrictions to staff review. Deterministic guards remain authoritative. The offline parser recognizes explicit supported phrases; an Equipment model metadata line matching inventory is recommended. Ambiguous restrictions require staff annotation/clarification. Image-only scanned PDFs require OCR before import.
+Gemini mode uses bounded tool-calling loops for policy research and inventory investigation, structured intent extraction, a separate verification call, and document/query embeddings. Ingestion rejects extracted rules with fabricated source quotes and routes conditional or unsupported restrictions to staff review. Deterministic guards remain authoritative. The offline parser recognizes explicit supported phrases. Include an Equipment model line matching inventory when writing a lab manual. Ambiguous restrictions require staff annotation or clarification.
 
 Switching embedding modes requires reindexing: start with a new database or replace/reupload sources in the chosen mode. Retrieval refuses to mix incompatible vector providers.
 
@@ -79,8 +85,9 @@ Prepare a Cloud SQL PostgreSQL instance with pgvector; a service account with Ve
 - labops-auth-secret: at least 32 random characters.
 - labops-admin-email
 - labops-admin-password: at least 14 characters.
+- labops-groq-api-key: required in the default Groq mode. Gemini is selectable with `-AiMode gemini` and uses Vertex ADC.
 
-Run scripts/deploy-cloud-run.ps1 with the selected project, service account email, and instance connection name. The script deploys privately, disables demo seeding, requires PostgreSQL, and references Secret Manager. Review target resource costs before running it.
+Run scripts/deploy-cloud-run.ps1 with the selected project, service account email, and instance connection name. The script deploys privately, disables demo seeding, requires PostgreSQL, and references Secret Manager. It uses instance-based billing with one minimum instance to keep the job worker available after a browser disconnect. This can incur charges even when the desk is idle. Review [Cloud Run billing](https://docs.cloud.google.com/run/docs/configuring/billing-settings) and Cloud SQL costs before running it. The source upload allowlist excludes local data, API keys, and resume files.
 
 Use Cloud Run authenticated access/proxy to open the private service, then the app's administrator credentials to sign in and onboard labs. The Docker image packages code, web assets, and templates. Container-local files are disposable; production business and LangGraph state both use PostgreSQL.
 

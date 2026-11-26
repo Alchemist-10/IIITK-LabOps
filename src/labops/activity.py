@@ -1,62 +1,56 @@
-"""Authenticated, bounded display transport; the borrowing service owns all decisions."""
-from concurrent.futures import ThreadPoolExecutor
+"""Display transport for the persistent analysis queue."""
+import asyncio
 import json
-from queue import Queue, Empty
-from threading import BoundedSemaphore
+import time
+
 from fastapi import HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
-
-def frame(kind, data):
-    return "event: " + kind + "\ndata: " + json.dumps(data, ensure_ascii=False) + "\n\n"
+from .jobs import ACTIVE
 
 
-class ActivityStreams:
-    def __init__(self, workers=4):
-        self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="labops-activity")
-        self.slots = BoundedSemaphore(workers)
+def frame(kind, data, sequence=None):
+    prefix = f"id: {sequence}\n" if sequence is not None else ""
+    return prefix + "event: " + kind + "\ndata: " + json.dumps(data, ensure_ascii=False) + "\n\n"
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *args):
-        self.pool.shutdown(wait=True)
+async def wait_for_check(queue, submission):
+    job_id, _, legacy = submission
+    if legacy is not None:
+        return legacy
+    while True:
+        job, _ = await run_in_threadpool(queue.snapshot, job_id)
+        if job.state == "finished":
+            return job.response
+        if job.state == "failed":
+            error = job.response
+            headers = {"X-LabOps-Trace-ID": error["trace_id"]} if error.get("trace_id") else None
+            raise HTTPException(error["status"], error["message"], headers=headers)
+        await asyncio.sleep(0.2)
 
-    def response(self, analyze):
-        if not self.slots.acquire(blocking=False):
-            raise HTTPException(429, "All live checks are busy. Try again shortly.", headers={"Retry-After": "10"})
-        # Each trace emits at most 256 events, plus a terminal frame and sentinel.
-        events = Queue(maxsize=512)
 
-        def work():
-            try:
-                result = analyze(lambda event: events.put_nowait(("activity", event)))
-                events.put_nowait(("result", result))
-            except HTTPException as exc:
-                events.put_nowait(("error", {"message": exc.detail, "status": exc.status_code}))
-            except Exception:
-                events.put_nowait(("error", {"message": "The check could not finish. Open Requests to inspect its status.", "status": 500}))
-            finally:
-                events.put_nowait(None)
-                self.slots.release()
+def stream_check(queue, job_id, after=0, replay=True, legacy=None):
+    async def stream():
+        cursor = after
+        yield frame("connected", {"job_id": job_id})
+        if legacy is not None:
+            yield frame("result", legacy)
+            return
+        last_frame = time.monotonic()
+        while True:
+            job, events = await run_in_threadpool(queue.snapshot, job_id, cursor if replay else None)
+            for row in events:
+                cursor = row.sequence
+                yield frame("activity", row.event, cursor)
+                last_frame = time.monotonic()
+            if job.state not in ACTIVE:
+                yield frame("result" if job.state == "finished" else "error", job.response)
+                return
+            if time.monotonic() - last_frame >= 10:
+                yield ": keep-alive\n\n"
+                last_frame = time.monotonic()
+            await asyncio.sleep(0.25)
 
-        try:
-            self.pool.submit(work)
-        except Exception:
-            self.slots.release()
-            raise
-
-        def stream():
-            yield frame("connected", {"message": "Activity connection ready"})
-            while True:
-                try:
-                    event = events.get(timeout=10)
-                except Empty:
-                    yield ": keep-alive\n\n"
-                    continue
-                if event is None:
-                    return
-                yield frame(*event)
-
-        return StreamingResponse(stream(), media_type="text/event-stream", headers={
-            "Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={
+        "Cache-Control": "no-store", "X-Accel-Buffering": "no"})

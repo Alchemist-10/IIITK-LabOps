@@ -15,6 +15,7 @@ jobs:
           cache: pip
       - run: pip install uv
       - run: uv sync --frozen --extra dev
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
       - run: uv run pytest -q
       - uses: actions/setup-node@v4
         with:
@@ -52,3 +53,9 @@ jobs:
       - run: uv run pytest -q tests/test_postgres.py
         env:
           LABOPS_POSTGRES_TEST_URL: postgresql+psycopg://labops:labops-ci@localhost:5432/labops
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag labops-ci .
+      - run: docker run --rm labops-ci sh -ec 'pdftoppm -v; tesseract --list-langs | grep -qx eng'

@@ -8,8 +8,12 @@ import uvicorn
 from fastapi import HTTPException
 from sqlalchemy import select
 from conftest import login, payload
-from labops.activity import ActivityStreams
-from labops.database import BorrowRequest, Document, Reservation
+from datetime import timedelta
+from labops.auth import authenticate
+from labops.database import AnalysisJob, BorrowRequest, Document, Reservation, now
+from labops.jobs import AnalysisQueue
+from labops.schemas import BorrowInput
+from labops.service import LeaseLost
 from labops.telemetry import InvestigationTrace, setup_telemetry
 
 
@@ -128,16 +132,41 @@ def test_activity_is_bounded_and_broken_display_sink_does_not_break_checks():
     provider.shutdown()
 
 
-def test_stream_pool_rejects_extra_jobs_without_starting_them():
-    release=Event()
-    with ActivityStreams(workers=1) as streams:
-        streams.response(lambda sink: release.wait(5))
-        try:
-            with pytest.raises(HTTPException) as error:
-                streams.response(lambda sink: pytest.fail('must not execute'))
-            assert error.value.status_code==429
-        finally:
-            release.set()
+def test_expired_lease_is_reclaimed_and_stale_worker_cannot_publish(client):
+    db = client.app.state.db
+    headers = login(client)
+    # Stop the live dispatcher so the test controls both worker lifetimes.
+    queue = client.app.state.analysis_queue
+    queue.stop.set()
+    queue.wake.set()
+    queue.thread.join(5)
+    with db.session() as session:
+        user = authenticate(headers['Authorization'][7:], client.app.state.settings.auth_secret, session)
+    job_id, _, _ = queue.submit(user, 'music', BorrowInput.model_validate(payload()), 'crash-recovery')
+    with db.session() as session:
+        request_id = session.get(AnalysisJob, job_id).request_id
+    stale = queue.claim()
+    stale.emit({'id': 1, 'type': 'operation.started', 'data': {'name': 'agent.coordinator'}})
+    with db.session(serialized=True) as session:
+        session.get(AnalysisJob, job_id).lease_until = now() - timedelta(seconds=1)
+    replacement = AnalysisQueue(db, client.app.state.service)
+    live = replacement.claim()
+    assert live.job_id == job_id and live.attempt == 2
+    with pytest.raises(LeaseLost), db.session(serialized=True) as session:
+        stale.finish(session, 'finished', {'invalid': True})
+    with pytest.raises(LeaseLost):
+        stale.emit({'id': 2, 'type': 'operation.completed'})
+    replacement.run(live)
+    path = f'/api/labs/music/analysis/{job_id}/events'
+    assert client.get(path, headers=login(client, manager=True)).status_code == 404
+    stream = client.get(path + '?after=1001', headers=headers)
+    assert 'id: 1001\n' not in stream.text
+    assert 'id: 2001\n' in stream.text
+    result = next(data for kind, data in frames(stream.text) if kind == 'result')
+    assert result['id'] == request_id and result['status'] == 'proposed'
+    with db.session() as session:
+        assert session.get(BorrowRequest, request_id).plan['analysis_revision'] == 1
+        assert not list(session.scalars(select(Reservation)))
 
 
 @pytest.fixture
@@ -189,25 +218,24 @@ def test_actual_http_emits_agent_start_before_analysis_finishes(client,network_c
 
 
 def test_disconnect_does_not_cancel_or_duplicate_the_running_check(client,network_client,monkeypatch):
-    release,committed=Event(),Event()
+    release=Event()
     original=client.app.state.service.planner.analyze
-    persist=client.app.state.service.persist_trace
     def paused(session,lab,payload,trace,thread_id):
         with trace.span('agent.coordinator'):
             assert release.wait(8)
         return original(session,lab,payload,trace,thread_id)
-    def persisted(trace):
-        persist(trace)
-        committed.set()
     monkeypatch.setattr(client.app.state.service.planner,'analyze',paused)
-    monkeypatch.setattr(client.app.state.service,'persist_trace',persisted)
     try:
-        with network_client.stream('POST','/api/labs/music/requests/stream',headers={**login(client),'Idempotency-Key':'disconnect'},json=payload()) as response:
+        headers = login(client)
+        with network_client.stream('POST','/api/labs/music/requests/stream',headers={**headers,'Idempotency-Key':'disconnect'},json=payload()) as response:
             for line in response.iter_lines():
+                if '"job_id"' in line:
+                    job_id = json.loads(line[6:])['job_id']
                 if 'operation.started' in line and 'agent.coordinator' in line:
                     break
         release.set()
-        assert committed.wait(8)
+        joined = network_client.get(f'/api/labs/music/analysis/{job_id}/events', headers=headers)
+        assert any(kind == 'result' and data['status'] == 'proposed' for kind, data in frames(joined.text))
         with client.app.state.db.session() as session:
             records=list(session.scalars(select(BorrowRequest)))
             assert len(records)==1 and records[0].status=='proposed'

@@ -1,11 +1,9 @@
 from datetime import datetime, timezone
-from uuid import uuid4
-import hashlib
 from fastapi import HTTPException
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from .auth import require_lab
-from .database import Asset, AuditEvent, BorrowRequest, Lab, Reservation, SpanRecord, User, now
+from .database import AnalysisJob, Asset, AuditEvent, BorrowRequest, Lab, Reservation, SpanRecord, User, now
 from .schemas import BorrowInput
 from .telemetry import InvestigationTrace
 from .verification import available_assets, verify
@@ -17,35 +15,17 @@ def request_view(request, user=None):
         "status": request.status, "created_at": request.created_at.isoformat(), "updated_at": request.updated_at.isoformat()}
 
 
+class LeaseLost(Exception):
+    """An expired worker cannot publish results for a job another worker owns."""
+
+
 class BorrowingService:
     def __init__(self, db, settings, planner, tracer):
         self.db, self.settings, self.planner, self.tracer = db, settings, planner, tracer
 
-    def create(self, user, lab_id, payload, key, event_sink=None):
-        if not 1 <= len(key) <= 100:
-            raise HTTPException(422, "Provide an Idempotency-Key of 1 to 100 characters")
-        with self.db.session(serialized=True) as session:
-            require_lab(session, user, lab_id)
-            if self.db.is_postgres:
-                scoped_key = (user.id + ":" + lab_id + ":" + key).encode()
-                lock_key = int.from_bytes(hashlib.sha256(scoped_key).digest()[:8], "big") % (2**63)
-                session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock_key})
-            existing = session.scalar(select(BorrowRequest).where(BorrowRequest.lab_id == lab_id,
-                BorrowRequest.user_id == user.id, BorrowRequest.idempotency_key == key))
-            if existing:
-                if existing.payload != payload.model_dump(mode="json"):
-                    raise HTTPException(409, "This idempotency key was used with different request data")
-                return request_view(existing, user)
-            lab = session.get(Lab, lab_id)
-            request = BorrowRequest(lab_id=lab_id, user_id=user.id, idempotency_key=key,
-                payload=payload.model_dump(mode="json"), lab_version=lab.version)
-            session.add(request)
-            session.flush()
-            request_id = request.id
-        return self.analyze(user, lab_id, request_id, event_sink=event_sink)
-
-    def analyze(self, user, lab_id, request_id, revised_payload=None, event_sink=None):
-        trace = InvestigationTrace(self.tracer, lab_id, self.settings.ai_mode, event_sink=event_sink)
+    def analyze(self, user, lab_id, request_id, payload, lease):
+        trace = InvestigationTrace(self.tracer, lab_id, self.settings.ai_mode, event_sink=lease.emit)
+        revision = None
         try:
             with self.db.session() as session:
                 require_lab(session, user, lab_id)
@@ -55,10 +35,9 @@ class BorrowingService:
                 if request.status in {"approved", "collected", "returned", "rejected"}:
                     raise HTTPException(409, "This request cannot be revised")
                 lab = session.get(Lab, lab_id)
-                payload = revised_payload or BorrowInput.model_validate(request.payload)
                 trace.emit("run.started", request_id=request_id, mode=self.settings.ai_mode)
                 revision = request.plan.get("analysis_revision", 0) + 1
-                thread_id = lab_id + ":" + request_id + ":" + str(revision)
+                thread_id = f"{lab_id}:{request_id}:{lease.job_id}:{lease.attempt}"
                 plan = self.planner.analyze(session, lab, payload, trace, thread_id)
                 plan["analysis_revision"] = revision
                 plan["activity"] = list(trace.events)
@@ -73,8 +52,10 @@ class BorrowingService:
                 session.add(AuditEvent(lab_id=lab_id, request_id=request.id, actor_id=user.id,
                     action="request.analyzed", detail={"status": request.status, "mode": self.settings.ai_mode, "revision": revision}))
                 response = request_view(request, user)
+                lease.finish(session, "finished", response)
+                self.write_trace(session, trace)
             return response
-        except HTTPException:
+        except (HTTPException, LeaseLost):
             raise
         except Exception as exc:
             code = getattr(exc, "code", None)
@@ -93,20 +74,25 @@ class BorrowingService:
                 message = f"{provider} access was denied. Check the server's API key and model permissions."
             trace.emit("run.failed", request_id=request_id, message=message + " No booking was made.")
             with self.db.session(serialized=True) as session:
-                request = session.get(BorrowRequest, request_id)
+                request = session.get(BorrowRequest, request_id, with_for_update=True)
+                lease.finish(session, "failed", {"message": message + " No booking was made.", "status": 503,
+                    "trace_id": trace.id})
                 if request and request.status in {"analyzing", "analysis_failed"}:
                     request.status = "analysis_failed"
                     request.plan = {**request.plan, "activity": list(trace.events), "trace_id": trace.id, "mode": self.settings.ai_mode}
                 elif request and request.status in {"proposed", "blocked", "needs_clarification"}:
                     request.plan = {**request.plan, "last_attempt": {"status": "failed", "activity": list(trace.events), "trace_id": trace.id}}
+                self.write_trace(session, trace)
             raise HTTPException(503, message + " No booking was made.", headers={"X-LabOps-Trace-ID": trace.id}) from exc
-        finally:
-            self.persist_trace(trace)
+
+    @staticmethod
+    def write_trace(session, trace):
+        for record in trace.records:
+            session.add(SpanRecord(trace_id=trace.id, lab_id=trace.lab_id, **record))
 
     def persist_trace(self, trace):
         with self.db.session() as session:
-            for record in trace.records:
-                session.add(SpanRecord(trace_id=trace.id, lab_id=trace.lab_id, **record))
+            self.write_trace(session, trace)
 
     def decide(self, user, lab_id, request_id, decision, note=""):
         trace = InvestigationTrace(self.tracer, lab_id, self.settings.ai_mode)
@@ -121,6 +107,9 @@ class BorrowingService:
                     return request_view(request, session.get(User, request.user_id))
                 if request.status != "proposed":
                     raise HTTPException(409, "Only a verified proposal can be reviewed")
+                if session.scalar(select(AnalysisJob.id).where(AnalysisJob.request_id == request.id,
+                        AnalysisJob.state.in_(("queued", "running"))).limit(1)):
+                    raise HTTPException(409, "Wait for the current check before reviewing this proposal")
                 lab = session.get(Lab, lab_id)
                 if request.lab_version != lab.version:
                     raise HTTPException(409, "Lab guidance changed. The student must recheck the proposal.")

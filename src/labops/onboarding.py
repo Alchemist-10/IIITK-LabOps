@@ -6,26 +6,42 @@ import re
 from pathlib import Path
 import yaml
 from sqlalchemy import select
-from .database import Asset, Chunk, Document, Lab, Membership, SpanRecord
+from .database import Asset, Chunk, Document, DocumentOriginal, Lab, Membership, SpanRecord
+from .ocr import recognize_pages
 from .schemas import LabConfig
 
 
 def read_document(name, data):
     if len(data) > 10 * 1024 * 1024:
         raise ValueError("Documents must be below 10 MB")
+    ocr_pages = []
     if name.lower().endswith(".pdf"):
         from pypdf import PdfReader
-        reader = PdfReader(io.BytesIO(data))
-        if len(reader.pages) > 150:
-            raise ValueError("PDF exceeds 150-page limit")
-        pages = [(page.extract_text() or "").strip() for page in reader.pages]
-        if not any(pages):
-            raise ValueError("This PDF has no extractable text. OCR it before upload; image-only PDFs are not silently accepted.")
+        from pypdf.errors import PyPdfError
+        try:
+            reader = PdfReader(io.BytesIO(data))
+            if reader.is_encrypted:
+                raise ValueError("Upload an unlocked PDF.")
+            if len(reader.pages) > 150:
+                raise ValueError("PDF exceeds 150-page limit")
+            pages = [(page.extract_text() or "").strip() for page in reader.pages]
+        except (PyPdfError, RecursionError) as exc:
+            raise ValueError("This PDF could not be opened. Upload a readable copy.") from exc
+        ocr_pages = [number for number, page in enumerate(pages, 1) if not page]
+        if ocr_pages:
+            for number, recognized in recognize_pages(data, ocr_pages).items():
+                pages[number - 1] = recognized
+            if any(not pages[number - 1] for number in ocr_pages):
+                raise ValueError("OCR found an unreadable page. Remove blank pages or upload a clearer copy.")
     elif name.lower().endswith((".md", ".txt")):
         pages = [data.decode("utf-8-sig")]
     else:
         raise ValueError("Upload a PDF, Markdown, or UTF-8 text document")
-    return pages
+    if not any(page.strip() for page in pages):
+        raise ValueError("Document contains no readable text.")
+    if sum(map(len, pages)) > 120000:
+        raise ValueError("Split guidance into files with at most 120,000 characters of extracted text.")
+    return pages, ocr_pages
 
 
 def split_chunks(pages):
@@ -135,7 +151,7 @@ def grounded_model_rules(pages, embedder, trace):
 
 
 def prepare_document(name, data, embedder, lab_id="onboarding"):
-    pages = read_document(name, data)
+    pages, ocr_pages = read_document(name, data)
     chunks = split_chunks(pages)
     rules, ingestion_trace = extract_rules(chunks), None
     if embedder.settings.ai_mode in {"gemini", "groq"}:
@@ -144,24 +160,33 @@ def prepare_document(name, data, embedder, lab_id="onboarding"):
         ingestion_trace = InvestigationTrace(getattr(embedder, "tracer", otel_trace.get_tracer("labops")), lab_id, embedder.settings.ai_mode)
         model_rules = grounded_model_rules(pages, embedder, ingestion_trace)
         rules = merge_grounded_rules(rules, model_rules)
-    return {"name": Path(name).name[:200], "content": "\n\n".join(pages),
+    return {"name": Path(name.replace("\\", "/")).name[:200], "content": "\n\n".join(pages),
+        "original": data, "ocr_pages": ocr_pages,
         "digest": hashlib.sha256(data).hexdigest(), "rules": rules, "trace": ingestion_trace,
         "chunks": [(page, content, embedder.embed(content)) for page, content in chunks]}
 
 
 def store_document(session, lab_id, prepared, embedder):
-    previous = session.scalar(select(Document).where(Document.lab_id == lab_id, Document.name == prepared["name"], Document.active.is_(True)))
+    history = list(session.scalars(select(Document).where(Document.lab_id == lab_id,
+        Document.name == prepared["name"]).order_by(Document.version.desc())))
+    previous = history[0] if history else None
     if previous and previous.digest == prepared["digest"]:
         previous_chunk = session.scalar(select(Chunk).where(Chunk.document_id == previous.id).limit(1))
         if previous_chunk and previous_chunk.embedding_provider == embedder.provider:
+            if not session.get(DocumentOriginal, previous.id):
+                session.add(DocumentOriginal(document_id=previous.id, data=prepared["original"], ocr_pages=prepared["ocr_pages"]))
             return previous
     version = previous.version + 1 if previous else 1
-    if previous:
-        previous.active = False
+    pending = bool(prepared["ocr_pages"])
+    if not pending:
+        for item in history:
+            item.active = False
     document = Document(lab_id=lab_id, name=prepared["name"], content=prepared["content"], digest=prepared["digest"],
-        rules=prepared["rules"], version=version, kind="manual" if any(r.get("model") for r in prepared["rules"]) else "policy")
+        rules=prepared["rules"], version=version, active=not pending,
+        kind="manual" if any(r.get("model") for r in prepared["rules"]) else "policy")
     session.add(document)
     session.flush()
+    session.add(DocumentOriginal(document_id=document.id, data=prepared["original"], ocr_pages=prepared["ocr_pages"]))
     for page, content, embedding in prepared["chunks"]:
         session.add(Chunk(document_id=document.id, lab_id=lab_id, content=content, page=page,
             embedding=embedding, embedding_provider=embedder.provider))
@@ -169,6 +194,30 @@ def store_document(session, lab_id, prepared, embedder):
         for record in prepared["trace"].records:
             session.add(SpanRecord(trace_id=prepared["trace"].id, lab_id=lab_id, **record))
     return document
+
+
+def activate_scan(session, lab, document_id, embedder):
+    document = session.get(Document, document_id)
+    if not document or document.lab_id != lab.id:
+        raise LookupError("Source not found")
+    original = session.get(DocumentOriginal, document.id)
+    if not original or not original.ocr_pages:
+        raise ValueError("This source does not require OCR review.")
+    latest = session.scalar(select(Document.id).where(Document.lab_id == lab.id,
+        Document.name == document.name).order_by(Document.version.desc()).limit(1))
+    if latest != document.id:
+        raise ValueError("This scan has been superseded. Review the latest version.")
+    if document.active:
+        return document, False
+    if not session.scalar(select(Chunk.id).where(Chunk.document_id == document.id,
+            Chunk.embedding_provider == embedder.provider).limit(1)):
+        raise ValueError("The retrieval configuration changed. Upload this scan again before approval.")
+    for previous in session.scalars(select(Document).where(Document.lab_id == lab.id,
+            Document.name == document.name, Document.active.is_(True))):
+        previous.active = False
+    original.reviewed = document.active = True
+    lab.version += 1
+    return document, True
 
 
 def prepare_bundle(config_yaml, inventory_csv, documents, embedder):

@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
-const context = vm.createContext({ TextDecoder });
+const context = vm.createContext({ TextDecoder, setTimeout });
 vm.runInContext(fs.readFileSync("web/activity.js", "utf8"), context);
 const { consumeEvents, submit } = context.LabOpsActivity;
 function bytes(text, split = 1) {
@@ -59,4 +59,18 @@ test("missing terminal frame is an interrupted check, not an automatic retry", a
     (error) => error.interrupted === true,
   );
   assert.equal(requests, 1);
+});
+test("rejoins an existing check using GET and its last received cursor", async () => {
+  const requests = [], received = [];
+  context.fetch = async (url, options) => {
+    requests.push([url, options.method]);
+    return { ok: true, body: bytes(requests.length === 1
+      ? 'event: connected\ndata: {"job_id":"saved"}\n\nid: 1001\nevent: activity\ndata: {"id":1}\n\n'
+      : 'id: 1001\nevent: activity\ndata: {"id":1}\n\nid: 2001\nevent: activity\ndata: {"id":1}\n\nevent: result\ndata: {"status":"proposed"}\n\n') };
+  };
+  const result = await submit("/start", {method: "POST", headers: {Authorization: "Bearer example"}},
+    (data, attempt) => received.push([data.id, attempt]), {rejoin: (id) => "/events/" + id});
+  assert.equal(result.status, "proposed");
+  assert.deepEqual(requests, [["/start", "POST"], ["/events/saved?after=1001", undefined]]);
+  assert.deepEqual(received, [[1, 1], [1, 2]]);
 });
