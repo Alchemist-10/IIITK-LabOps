@@ -20,10 +20,14 @@ LabOps checks a borrowing request against lab policies, equipment manuals, and i
 A student requests **two microphones for a sheltered outdoor event** with no 48 V phantom power. LabOps cites the Studio C48 manual, excludes `MIC-01`, and proposes Field D1 units `MIC-02` and `MIC-03` for manager review.
 
 <p align="center">
-  <a href="docs/portfolio-demo.md"><img src="docs/verification-preview.jpg" width="680" alt="LabOps offline demo proposes Field D1 microphones MIC-02 and MIC-03 and explains that Studio C48 requires unavailable 48 V phantom power"></a>
+  <a href="docs/screenshots/labops-equipment-desk.jpg"><img src="docs/screenshots/labops-equipment-desk.jpg" width="820" alt="LabOps manager dashboard showing available equipment, the review queue with one microphone request, active loans, and source documents"></a>
 </p>
 
 [Follow the full demo](docs/portfolio-demo.md) to see the cited replanning, a competing approval, and equipment collection and return. The demo uses synthetic fixtures and runs without model credentials.
+
+| Cited proposal | Agent timeline | Versioned source |
+| :---: | :---: | :---: |
+| [![Two Field D1 microphones proposed after Studio C48 was excluded](docs/verification-preview.jpg)](docs/verification-preview.jpg) | [![Recorded policy, inventory, compatibility, and replanning steps above the manager approval controls](docs/screenshots/labops-agent-timeline.jpg)](docs/screenshots/labops-agent-timeline.jpg) | [![Expanded Studio C48 manual showing the 48 V phantom power requirement](docs/screenshots/labops-source-manual.jpg)](docs/screenshots/labops-source-manual.jpg) |
 
 ## Quick start
 
