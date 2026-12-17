@@ -4,6 +4,8 @@
 
 LabOps turns a borrowing request into a cited equipment proposal, checks manuals against event conditions, revises incompatible selections, and pauses for an authorized manager. Multiple labs use the same borrowing workflow through YAML, inventory CSV, and document uploads.
 
+**[See the end-to-end walkthrough](docs/portfolio-demo.md).** Follow a synthetic microphone request from source retrieval and replanning through manager review, a competing reservation, and return. The walkthrough includes a workflow diagram and commands for reproducing the result without model credentials.
+
 This repository is an engineering project, not an official IIIT Kottayam service. Included inventories, policies, equipment names, and manuals are explicitly synthetic demonstration fixtures.
 
 ## Run locally
@@ -48,11 +50,7 @@ uv run uvicorn labops.main:app --host 127.0.0.1 --port 8765
 
 ## Try the verification loop
 
-1. Enter the Music & Events workspace as a student.
-2. Request two microphones for an outdoor event, select dry/sheltered conditions, and mark phantom power unavailable.
-3. Inspect the proposal's verification history. The fictional Studio C48 requires 48 V phantom power and is excluded; two compatible Field D1 units are proposed.
-4. Sign in as the manager and review the source passages before approval.
-5. Submit a competing request for the same units/time. The approval transaction rechecks availability.
+Start with the [reviewer walkthrough](docs/portfolio-demo.md#run-the-scenario) for the exact inputs, cited exclusion, replacement IDs, and approval order. It explains how to create two proposals before approving either one so the second approval exercises the booking conflict guard.
 
 To show recovery, refresh the page while a check is running and reopen it under **Requests**. The agent panel replays saved activity and follows new events. Once it completes, the request shows its recorded history.
 
@@ -63,6 +61,8 @@ The backend always enforces booking rules. A model cannot approve a request or o
 During the check, the live activity panel shows each agent running and fills **Retrieved guidance** with exact excerpts, source versions, pages, and retrieval scores. The **Replanning** box explains equipment exclusions with citations and updates the candidate units. The configured live model audits the replacement selection again. When the result opens, expand **Agent activity history** to review the saved run. See [live activity](docs/live-activity.md) for the stream contract and verified behavior.
 
 ## Architecture
+
+The [walkthrough diagram](docs/portfolio-demo.md#how-the-workflow-runs) shows where the job queue, agent verification, and booking transaction interact. This diagram maps the main service components.
 
 ~~~mermaid
 flowchart TD
